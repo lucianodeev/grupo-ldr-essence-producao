@@ -50,7 +50,7 @@ test('server function is authenticated and client route never imports teaching b
  assert.equal(course.certificate,false);assert.equal(course.modules.length,15);assert.ok(!course.description.pt.includes('120'));
 });
 
-test('real server-function handler preserves subscription decisions and sends private no-store responses', async()=>{
+test('real server-function handler allows free reading regardless of subscription and sends private no-store responses', async()=>{
  const previous=process.env.SUPABASE_SERVICE_ROLE_KEY;process.env.SUPABASE_SERVICE_ROLE_KEY='synthetic-test-only';
  const headers=[];let active=false,expires=null;
  const auth={syntheticAuth:true};
@@ -65,7 +65,7 @@ test('real server-function handler preserves subscription decisions and sends pr
   assert.equal(fn.middleware[0],auth);
   const context={userId:'synthetic-user',claims:{email:'reader@example.invalid'},accessToken:'synthetic-token'};
   for(const scenario of [{active:false,expires:null},{active:false,expires:'2020-01-01T00:00:00Z'}]){
-   active=scenario.active;expires=scenario.expires;const denied=await fn.run(context,{slug});assert.equal(denied.allowed,false);assert.equal(denied.edition,null);
+   active=scenario.active;expires=scenario.expires;const denied=await fn.run(context,{slug});assert.equal(denied.allowed,true);assert.equal(denied.edition.modules.length,6);
   }
   active=true;expires='2099-01-01T00:00:00Z';const allowed=await fn.run(context,{slug});assert.equal(allowed.allowed,true);assert.equal(allowed.edition.modules.length,6);
   assert.ok(headers.every(([k,v])=>k==='Cache-Control'&&v==='private, no-store'));
@@ -73,7 +73,7 @@ test('real server-function handler preserves subscription decisions and sends pr
   const ownerPolicy=load('lib/owner-digital-access.server.ts');
   const owned=await fn.run({...context,userId:ownerPolicy.OWNER_DIGITAL_ACCESS_USER_ID,claims:{email:ownerPolicy.OWNER_DIGITAL_ACCESS_EMAIL}},{slug});
   assert.equal(owned.allowed,true);assert.equal(owned.edition.modules.length,6);
-  const stillDenied=await fn.run(context,{slug});assert.equal(stillDenied.allowed,false);assert.equal(stillDenied.edition,null);
+  const stillDenied=await fn.run(context,{slug});assert.equal(stillDenied.allowed,true);assert.equal(stillDenied.edition.modules.length,6);
 
   await assert.rejects(fn.run({...context,userId:''},{slug}),/Sessão inválida/);
   assert.throws(()=>fn.run(context,{slug:44}),/Curso inválido/);
