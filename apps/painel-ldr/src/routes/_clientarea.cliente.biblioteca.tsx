@@ -1,5 +1,5 @@
 import { clientAcademyCatalogAccess } from "@/lib/library-subscription.functions";
-import { academyUnifiedCatalog, academySubscriptionLabel, academyLegacyFreeCourses, academyFreeLabel } from "@/lib/academy-unified-catalog";
+import { academyUnifiedCatalog, academyLegacyFreeCourses, academyFreeLabel } from "@/lib/academy-unified-catalog";
 import { getAcademyCourseReadingMetadata } from "@/lib/academy-course-reading-catalog";
 import { academyReadingTimeLabel } from "@/lib/academy-reading-editions";
 import { LibraryLearningDashboard } from "@/components/library-learning-dashboard";
@@ -445,12 +445,6 @@ function ClientLibrary() {
         : locale === "es"
           ? "Revisión editorial y duración pendientes."
           : "Editorial review and study hours pending validation.";
-  const legacyOwnedAcademyKeys = new Set([
-    ["do_mamao_ao_negocio", ent.training], ["formacao_psicanalise", ent.psycho],
-    ["formacao_terapia_breve_psicanalitica", ent.brief], ["formacao_massoterapia", ent.massage],
-    ["formacao_negocio_24_horas", ent.business24], ["formacao_mentoria_profissional_carreira", ent.mentor],
-    ["formacao_lideranca_gestao_pessoas", ent.leader], ["formacao_ia_negocios_carreira", ent.ai],
-  ].filter(([, allowed]) => Boolean(allowed)).map(([key]) => String(key)));
   const dashboardItems: DashboardItem[] = [
     ...data.products.filter(p => !academyUnifiedCatalog(locale).some(item => item.key === p.key)).map((p) => ({
       key: p.key,
@@ -480,8 +474,8 @@ function ClientLibrary() {
     })),
     ...academyUnifiedCatalog(locale).map(item => ({
       key: item.key, title: item.title, description: item.description, href: item.learnerPath,
-      kind: item.kind, access: academyAccess?.active || academyAccess?.ownedKeys.includes(item.key) || legacyOwnedAcademyKeys.has(item.key) ? ("granted" as const) : ("verify" as const), editorial: item.editorial,
-      academyCard: { icon: item.icon, accent: item.accent, detail: item.detail, accessLabel: academySubscriptionLabel(locale) },
+      kind: item.kind, access: "free" as const, editorial: item.editorial,
+      academyCard: { icon: item.icon, accent: item.accent, detail: item.detail, accessLabel: academyFreeLabel(locale) },
     })),
 
   ];

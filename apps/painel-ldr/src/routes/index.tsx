@@ -6,7 +6,15 @@ import { AcademyInstitutionalIntro } from "@/components/academy-institutional-in
 import { EcosystemJourneyLinks } from "@/components/ecosystem-journey-links";
 import { EcosystemServiceShowcase } from "@/components/ecosystem-service-showcase";
 
-// Desktop home actions intentionally compact; LDR ONE is the current digital subscription.
+import { useI18n } from "@/lib/i18n";
+
+const homeCopy = {
+  pt: ["Aprenda de graça. Desenvolva sua carreira ou sua empresa.", "Cursos gratuitos para estudantes e profissionais. Recursos humanos e consultoria para empresas.", "Explorar cursos gratuitos", "Solicitar proposta para minha empresa"],
+  en: ["Learn for free. Grow your career or your business.", "Free courses for students and professionals. HR and consulting services for businesses.", "Explore free courses", "Request a business proposal"],
+  fr: ["Apprenez gratuitement. Développez votre carrière ou votre entreprise.", "Des cours gratuits pour les étudiants et les professionnels. Des services RH et de conseil aux entreprises.", "Découvrir les cours gratuits", "Demander une proposition commerciale"],
+  es: ["Aprende gratis. Impulsa tu carrera o tu empresa.", "Cursos gratuitos para estudiantes y profesionales. Servicios de recursos humanos y consultoría para empresas.", "Explorar cursos gratuitos", "Solicitar una propuesta para mi empresa"],
+} as const;
+
 type HomeSearch = { area?: "academy" | "business" };
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): HomeSearch => search["area"] === "academy" ? { area: "academy" } : search["area"] === "business" ? { area: "business" } : {},
@@ -25,6 +33,8 @@ export const Route = createFileRoute("/")({
 
 function PublicHome() {
   const { area } = Route.useSearch();
+  const { locale } = useI18n();
+  const [title, description, courses, proposal] = homeCopy[locale];
   useEffect(() => {
     if (typeof window !== "undefined" && /^portal\.ldrrhestrategia\.com$/i.test(window.location.hostname)) {
       window.location.replace("/cliente/login");
@@ -37,13 +47,13 @@ function PublicHome() {
         <div className="mx-auto max-w-6xl rounded-xl border border-[#d6ad63] bg-[#071426] p-1.5 text-center shadow-2xl sm:p-2.5">
           <div className="rounded-lg border border-[#d6ad63]/55 bg-[linear-gradient(145deg,#1c3657,#071426_70%)] px-3 py-9 sm:px-8 sm:py-14">
             <p className="mb-4 text-xs font-bold tracking-[.28em] text-[#f5e6cc]">LDR</p>
-            <h2 id="international-ecosystem-sign" className="font-serif text-[clamp(1.6rem,7.4vw,6.5rem)] font-bold leading-none tracking-tight text-[#efd293]! uppercase">
-              <span className="block">Ecossistema</span>{" "}
-              <span className="block">Internacional</span>
-            </h2>
+            <h1 id="international-ecosystem-sign" className="font-serif text-3xl font-bold leading-tight text-[#efd293]! sm:text-5xl">
+              {title}
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-[#f5e6cc]">{description}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link to="/ecossistema" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#efd293] px-6 py-3 text-sm font-black text-[#071426] hover:bg-[#fff0cc]">Entrar no Ecossistema</Link>
-              <Link to="/feira360" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#efd293] px-6 py-3 text-sm font-bold text-[#efd293] hover:bg-white/10">Encontrar serviços</Link>
+              <a href="#cursos" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#efd293] px-6 py-3 text-sm font-black text-[#071426] hover:bg-[#fff0cc]">{courses}</a>
+              <Link to="/empresas/proposta" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#efd293] px-6 py-3 text-sm font-bold text-[#efd293] hover:bg-white/10">{proposal}</Link>
             </div>
           </div>
         </div>
@@ -75,8 +85,10 @@ function PublicHome() {
         <h2 className="mt-10 text-xl font-bold text-white!">Serviços para empresas</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {([
+            ["Recrutamento e seleção", "Definição do perfil, triagem e seleção de candidatos."],
+            ["Integração de novos colaboradores", "Plano de acolhimento, responsabilidades e acompanhamento inicial."],
             ["Consultoria estratégica", "Diagnóstico, processos e planeamento empresarial."],
-            ["Consultoria de recursos humanos", "Recrutamento, integração e desenvolvimento de talentos."],
+            ["Consultoria de recursos humanos", "Estruturação de políticas, gestão de pessoas e desenvolvimento de talentos."],
             ["Tecnologia, IA e automação", "Soluções digitais e automatização de processos."],
             ["Formação empresarial", "Capacitação e desenvolvimento de equipas."],
             ["Mentoria profissional", "Acompanhamento de profissionais e empreendedores."],

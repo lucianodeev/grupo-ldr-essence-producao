@@ -56,10 +56,12 @@ async function libraryCourseDecision(
   context: { userId: string; claims: Record<string, unknown>; accessToken?: string | null },
   resourceKey: string,
 ) {
-  const eligible = isAcademySubscriptionProduct(resourceKey);
-  // Existing non-course digital benefit shares this endpoint; retain its legacy access.
-  const legacyDigitalBenefit = resourceKey === "human_room_assisted_synthesis";
-  if (!eligible && !legacyDigitalBenefit) return resolveLegacyEntitlement({ resourceKey });
+  if (isAcademySubscriptionProduct(resourceKey)) {
+    return resolveLegacyEntitlement({ resourceKey, free: true });
+  }
+  if (resourceKey !== "human_room_assisted_synthesis") {
+    return resolveLegacyEntitlement({ resourceKey });
+  }
   const result = !process.env["SUPABASE_SERVICE_ROLE_KEY"]
     ? await libraryEdge(context.accessToken)
     : await (async () => {
@@ -68,18 +70,9 @@ async function libraryCourseDecision(
       })();
   const expiry = result.subscription?.current_period_end;
   const libraryActive = Boolean(result.active) && (!expiry || Date.parse(expiry) > Date.now());
-  let ldrOne = false;
-  let owned = false;
-  if (eligible && !libraryActive && process.env["SUPABASE_SERVICE_ROLE_KEY"] && result.customer?.id) {
-    const { getAcademyCatalogAccess } = await import("@/lib/academy-catalog-access.server");
-    const access = await getAcademyCatalogAccess(result.customer.id);
-    ldrOne = access.active;
-    owned = access.ownedKeys.includes(resourceKey);
-  }
   return resolveLegacyEntitlement({
-    resourceKey: resourceKey,
-    owned, passEnabled: eligible, passEligible: eligible, pass: ldrOne,
-    librarySubscription: (eligible || legacyDigitalBenefit) && libraryActive,
+    resourceKey,
+    librarySubscription: libraryActive,
     librarySubscriptionId: result.subscription?.id ?? undefined,
     libraryExpiresAt: result.subscription?.current_period_end ?? undefined,
   });

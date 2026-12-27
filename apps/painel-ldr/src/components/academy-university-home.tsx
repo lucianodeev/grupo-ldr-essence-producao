@@ -1,4 +1,4 @@
-import { academyUnifiedCatalog, academySubscriptionLabel, academyLegacyFreeCourses, academyFreeLabel } from "@/lib/academy-unified-catalog";
+import { academyUnifiedCatalog, academyLegacyFreeCourses, academyFreeLabel } from "@/lib/academy-unified-catalog";
 import { AcademyCatalogCard } from "./academy-catalog-card";
 import { BookOpen, GraduationCap, Library, Newspaper, Search, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -35,7 +35,7 @@ export function AcademyUniversityHome(){
    ...academyLegacyFreeCourses(locale).map(x=>({key:x.key,title:x.title,desc:x.description,href:x.href,icon:x.icon,popular:false})),
    ...ACADEMY_FREE_COURSES.map(c=>({key:c.productKey,title:c.name[locale],desc:c.description[locale],href:`/cliente/cursos/academy/${c.slug}`,icon:"🎓",popular:["clinica-psicanalitica-sigmund-freud","orientacao-trabalho-cientifico","modelos-documentos-psicanaliticos"].includes(c.slug)})),
  ].sort((a,b)=>Number(Boolean(b.popular))-Number(Boolean(a.popular)));
- const courses:Course[]=useMemo(()=>academyUnifiedCatalog(locale).map(item=>({id:item.key,title:item.title,desc:item.description,meta:item.detail,price:academySubscriptionLabel(locale),href:item.publicPath,kind:item.category,icon:item.icon,accent:item.accent,popular:item.popular})),[locale]);
+ const courses:Course[]=useMemo(()=>academyUnifiedCatalog(locale).map(item=>({id:item.key,title:item.title,desc:item.description,meta:item.detail,price:academyFreeLabel(locale),href:item.publicPath,kind:item.category,icon:item.icon,accent:item.accent,popular:item.popular})),[locale]);
  const ebookHotKeys=new Set(["ebook_estudos_caso_psicanalise","ebook_psicologia_psicanalise_terapias","ebook_comportamento_humano","ebook_ia_novos_milionarios"]);
  const ebookPremiumKeys=new Set(["ebook_estudos_caso_psicanalise","ebook_psicologia_psicanalise_terapias","ebook_corpo_trabalho_escuta","ebook_ia_novos_milionarios","ebook_imigracao_efeitos_psicologicos"]);
  const filteredEbooks=PSYCHOANALYSIS_EBOOKS.filter(e=>(`${e.title} ${e.subtitle}`).toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>(ebookHotKeys.has(b.key)?2:ebookPremiumKeys.has(b.key)?1:0)-(ebookHotKeys.has(a.key)?2:ebookPremiumKeys.has(a.key)?1:0));

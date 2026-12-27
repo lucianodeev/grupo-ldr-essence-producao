@@ -1,3 +1,4 @@
+import { isAcademySubscriptionProduct } from "@/lib/academy-unified-catalog";
 // Server-only: área do cliente.
 // Todos os dados do cliente passam por aqui com whitelist de campos.
 // Clientes NÃO recebem policies diretas nas tabelas internas — nenhum acesso
@@ -1181,6 +1182,9 @@ function stripePriceFor(productKey: DigitalProductKey, market: DigitalMarket): s
 
 /** Cria Checkout Stripe no backend e registra o pedido pendente no painel. */
 export async function createClientDigitalCheckout(userId: string, email: string | null, input: { productKey: DigitalProductKey; market: DigitalMarket }):Promise<{url:string;orderId:string;orderNumber:string}> {
+  if (isAcademySubscriptionProduct(input.productKey)) {
+    throw new Error("Este curso está disponível gratuitamente na LDR Academy.");
+  }
   logDigitalCheckout("info", "started", {
     productKey: input.productKey,
     market: input.market,

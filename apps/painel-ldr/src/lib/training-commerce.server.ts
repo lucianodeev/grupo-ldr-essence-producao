@@ -2,7 +2,6 @@ import { getRequest } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { resolveClient } from "@/lib/client-portal.server";
 import { hasOwnerDigitalAccess } from "@/lib/owner-digital-access.server";
-import { hasActiveLdrOne } from "@/lib/ldr-one-entitlement.server";
 
 const PRODUCT_KEY = "do_mamao_ao_negocio";
 const TRAINING_SLUG = "do-mamao-ao-negocio";
@@ -121,9 +120,16 @@ export async function getDoMamaoTrainingOffer(userId: string, email: string | nu
   const training = await trainingRow();
   const launch = await launchStatus();
   let currentEnrollment = await enrollment(customer.id, training.id);
-  const [order, ldrOne] = await Promise.all([paidOrder(customer.id), hasActiveLdrOne(customer.id,"academy")]);
+  const order = currentEnrollment ? null : await paidOrder(customer.id);
   if (!currentEnrollment && order) { await provisionFromPaidOrder(customer.id, order); currentEnrollment = await enrollment(customer.id, training.id); }
-  if (!currentEnrollment && ldrOne) { await db.from("training_enrollments").upsert({ training_id: training.id, customer_id: customer.id, active: true }, { onConflict: "training_id,customer_id" }); currentEnrollment = await enrollment(customer.id, training.id); }
+  if (!currentEnrollment) {
+    const { error } = await db.from("training_enrollments").upsert(
+      { training_id: training.id, customer_id: customer.id, active: true },
+      { onConflict: "training_id,customer_id", ignoreDuplicates: true },
+    );
+    if (error) fail("Não foi possível iniciar a matrícula gratuita.");
+    currentEnrollment = await enrollment(customer.id, training.id);
+  }
   if (!currentEnrollment) currentEnrollment = await ensureOwnerEnrollment(customer.id, training.id, email, userId);
   return {
     productKey: PRODUCT_KEY,
@@ -153,49 +159,7 @@ function appOrigin() {
 }
 
 export async function createDoMamaoTrainingCheckout(userId: string, email: string | null, market: Market) {
-  const customer = await customerFor(userId, email);
-  const offer = await getDoMamaoTrainingOffer(userId, email);
-  if (offer.entitled) fail("Este treinamento já está disponível para sua conta.");
-  const amountCents = market === "BR" ? offer.priceBrlCents : offer.priceEurCents;
-  const currency = market === "BR" ? "BRL" : "EUR";
-  const promo = offer.launchPromotionActive;
-  const metadata = { product_key: PRODUCT_KEY, training_slug: TRAINING_SLUG, market, auth_user_id: userId, launch_promotion: promo, launch_limit: LAUNCH_LIMIT, launch_remaining_at_checkout: offer.launchRemaining };
-  const { data: order, error: orderError } = await db.from("orders").insert({
-    order_number: "", customer_id: customer.id, contact_email: customer.email, contact_phone: customer.phone,
-    service_type: "produto_digital", title: TRAINING_TITLE,
-    description: promo ? "Oferta de lançamento — treinamento de 3 meses / 300 horas com acesso vitalício" : "Treinamento de 3 meses / 300 horas com acesso vitalício ao conteúdo",
-    quantity: 1, amount_cents: amountCents, currency, payment_status: "pendente", status: "novo", priority: "media", catalog_key: PRODUCT_KEY, metadata,
-  }).select("id,order_number").single();
-  if (orderError || !order) fail("Não foi possível iniciar o pedido do treinamento.");
-
-  const secret = process.env["STRIPE_SECRET_KEY"];
-  if (!secret) { await db.from("orders").delete().eq("id", order.id); fail("Pagamento temporariamente indisponível."); }
-  const params = new URLSearchParams();
-  params.set("mode", "payment");
-  params.set("line_items[0][price_data][currency]", currency.toLowerCase());
-  params.set("line_items[0][price_data][unit_amount]", String(amountCents));
-  params.set("line_items[0][price_data][product_data][name]", promo ? `${TRAINING_TITLE} — Oferta de Lançamento` : TRAINING_TITLE);
-  params.set("line_items[0][quantity]", "1");
-  params.set("success_url", `${appOrigin()}/cliente/biblioteca?payment=success&product=training&session_id={CHECKOUT_SESSION_ID}`);
-  params.set("cancel_url", `${appOrigin()}/cliente/biblioteca?payment=cancel&product=training`);
-  params.set("client_reference_id", userId);
-  params.set("metadata[order_id]", order.id);
-  params.set("metadata[product_key]", PRODUCT_KEY);
-  params.set("metadata[training_slug]", TRAINING_SLUG);
-  params.set("metadata[user_id]", userId);
-  params.set("metadata[market]", market);
-  params.set("metadata[launch_promotion]", String(promo));
-  params.set("payment_intent_data[metadata][order_id]", order.id);
-  params.set("payment_intent_data[metadata][product_key]", PRODUCT_KEY);
-  params.set("payment_intent_data[metadata][launch_promotion]", String(promo));
-  if (customer.email) params.set("customer_email", customer.email);
-  let response: Response;
-  try { response = await fetch("https://api.stripe.com/v1/checkout/sessions", { method: "POST", headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/x-www-form-urlencoded" }, body: params }); }
-  catch { await db.from("orders").delete().eq("id", order.id); fail("Não foi possível abrir o checkout."); }
-  const session = (await response.json()) as { id?: string; url?: string; error?: { message?: string } };
-  if (!response.ok || !session.id || !session.url) { await db.from("orders").delete().eq("id", order.id); fail("Não foi possível abrir o checkout."); }
-  await db.from("orders").update({ stripe_checkout_session_id: session.id, metadata }).eq("id", order.id);
-  return { url: session.url };
+  fail("O acesso ao curso é gratuito.");
 }
 
 export async function createDoMamaoProjectReviewCheckout(userId: string, email: string | null, market: Market) {
