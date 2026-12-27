@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_clientarea/cliente/cursos/assinatura/$sl
 type Locale = "pt" | "en" | "fr" | "es";
 const UI = {
   pt: {
-    badge: "DISPONÍVEL COM LDR ONE",
+    badge: "CURSO GRATUITO",
     module: "Módulo",
     progress: "Seu progresso",
     prev: "Anterior",
@@ -33,14 +33,14 @@ const UI = {
     materials: "Materiais complementares",
     certificate: (hours: number) =>
       `Certificado de ${hours} horas após a conclusão dos requisitos do curso.`,
-    checking: "Verificando sua assinatura…",
-    locked: "Este curso é exclusivo para assinantes da LDR Academy.",
-    subscribe: "VER ASSINATURA",
+    checking: "Carregando o curso…",
+    locked: "O curso está indisponível neste momento.",
+    library: "VOLTAR À BIBLIOTECA",
     notFound: "Curso não encontrado.",
     hours: (hours: number) => `${hours} horas · Curso Livre · 100% online`,
   },
   en: {
-    badge: "INCLUDED IN SUBSCRIPTION",
+    badge: "FREE COURSE",
     module: "Module",
     progress: "Your progress",
     prev: "Previous",
@@ -51,14 +51,14 @@ const UI = {
     materials: "Complementary materials",
     certificate: (hours: number) =>
       `${hours}-hour certificate after completing the course requirements.`,
-    checking: "Checking your subscription…",
-    locked: "This course is exclusive to LDR Academy subscribers.",
-    subscribe: "VIEW SUBSCRIPTION",
+    checking: "Loading the course…",
+    locked: "This course is currently unavailable.",
+    library: "BACK TO THE LIBRARY",
     notFound: "Course not found.",
     hours: (hours: number) => `${hours} hours · Non-degree course · 100% online`,
   },
   fr: {
-    badge: "INCLUS DANS L’ABONNEMENT",
+    badge: "COURS GRATUIT",
     module: "Module",
     progress: "Votre progression",
     prev: "Précédent",
@@ -69,14 +69,14 @@ const UI = {
     materials: "Matériels complémentaires",
     certificate: (hours: number) =>
       `Certificat de ${hours} heures après validation des exigences du cours.`,
-    checking: "Vérification de votre abonnement…",
-    locked: "Ce cours est réservé aux abonnés de la LDR Academy.",
-    subscribe: "VOIR L’ABONNEMENT",
+    checking: "Chargement du cours…",
+    locked: "Ce cours est actuellement indisponible.",
+    library: "RETOUR À LA BIBLIOTHÈQUE",
     notFound: "Cours introuvable.",
     hours: (hours: number) => `${hours} heures · Cours libre · 100% en ligne`,
   },
   es: {
-    badge: "INCLUIDO EN LA SUSCRIPCIÓN",
+    badge: "CURSO GRATUITO",
     module: "Módulo",
     progress: "Tu progreso",
     prev: "Anterior",
@@ -87,9 +87,9 @@ const UI = {
     materials: "Materiales complementarios",
     certificate: (hours: number) =>
       `Certificado de ${hours} horas tras completar los requisitos del curso.`,
-    checking: "Verificando tu suscripción…",
-    locked: "Este curso es exclusivo para suscriptores de LDR Academy.",
-    subscribe: "VER SUSCRIPCIÓN",
+    checking: "Cargando el curso…",
+    locked: "Este curso no está disponible en este momento.",
+    library: "VOLVER A LA BIBLIOTECA",
     notFound: "Curso no encontrado.",
     hours: (hours: number) => `${hours} horas · Curso libre · 100% online`,
   },
@@ -189,7 +189,7 @@ function Page() {
           to="/cliente/biblioteca"
           className="mt-6 inline-flex rounded-xl bg-[#071426] px-5 py-3 font-black text-white"
         >
-          {u.subscribe}
+          {u.library}
         </Link>
       </section>
     );

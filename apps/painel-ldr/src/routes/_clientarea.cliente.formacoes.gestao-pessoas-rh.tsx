@@ -54,14 +54,13 @@ function Course() {
           </p>
           <h1 className="mt-3 font-serif text-4xl">{FREE_HR_TITLE}</h1>
           <p className="mt-3 text-sm leading-6 text-white/85">
-            Leitura e atividades · estude no seu ritmo · conteúdo digital elegível incluído no LDR
-            ONE.
+            A formação está indisponível neste momento.
           </p>
           <Link
-            to="/ldr-pass"
+            to="/cliente/biblioteca"
             className="mt-5 inline-flex rounded-xl bg-white px-5 py-3 text-sm font-black text-[#065f46]"
           >
-            CONHECER O LDR ONE
+            VOLTAR À BIBLIOTECA
           </Link>
         </section>
         <p className="rounded-xl border p-4 text-xs leading-5 text-muted-foreground">

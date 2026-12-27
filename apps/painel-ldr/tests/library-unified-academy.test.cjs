@@ -76,3 +76,51 @@ test('read-only catalog status preserves actual ownership but never treats subsc
  }
  const broken=fakeDb({},['orders']);const fn=loader({'@/integrations/supabase/client.server':{supabaseAdmin:broken},'@/lib/ldr-one-entitlement.server':{hasActiveLdrOne:async()=>false}})('lib/academy-catalog-access.server.ts');await assert.rejects(fn.getAcademyCatalogAccess('customer'),/verificar os conteúdos/);
 });
+
+test('the HR formation enrolls a new account without an order or subscription', async () => {
+  const db = offerDb(null);
+  const originalFrom = db.from;
+  let enrollment = null;
+  let inserted = 0;
+  db.from = (table) => {
+    if (table === 'training_programs') {
+      const chain = {
+        select: () => chain, eq: () => chain, update: () => chain,
+        maybeSingle: async () => ({ data: { id: 'program', status: 'published' } }),
+      };
+      return chain;
+    }
+    if (table !== 'training_enrollments') return originalFrom.call(db, table);
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      order: () => chain,
+      limit: () => chain,
+      maybeSingle: async () => ({ data: enrollment }),
+      insert: (row) => {
+        inserted++;
+        assert.equal(row.customer_id, 'customer');
+        assert.equal(row.product_key, 'formacao_gestao_pessoas_rh');
+        enrollment = { ...row, enrolled_at: past, progress_percent: 0 };
+        return chain;
+      },
+      single: async () => ({ data: enrollment }),
+    };
+    return chain;
+  };
+  const { getFreeHrFormation } = loader({
+    '@/integrations/supabase/client.server': { supabaseAdmin: db },
+    '@/lib/client-portal.server': {
+      resolveClient: async () => ({ status: 'ok', customer: { id: 'customer' } }),
+    },
+    '@/lib/owner-digital-access.server': { hasOwnerDigitalAccess: () => false },
+  })('lib/free-hr-formation.server.ts');
+
+  const first = await getFreeHrFormation('user', null);
+  const reopened = await getFreeHrFormation('user', null);
+  assert.equal(first.free, true);
+  assert.equal(first.entitled, true);
+  assert.equal(first.subscriptionAccess, false);
+  assert.equal(reopened.enrolledAt, past);
+  assert.equal(inserted, 1);
+});
