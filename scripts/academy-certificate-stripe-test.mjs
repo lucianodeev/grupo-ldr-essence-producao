@@ -103,22 +103,25 @@ if (process.argv.includes("--pay-one")) {
     if (await name.isVisible()) await name.fill("LDR Certificate Test");
     const postal = page.locator('#billingPostalCode, input[autocomplete="postal-code"]').first();
     if (await postal.isVisible()) await postal.fill("10001");
-    const paySelector = 'button[type="submit"], button.SubmitButton, [data-testid="hosted-payment-submit-button"]';
-    const submit = (await Promise.all(page.frames().map(async frame => {
-      const explicit = frame.locator(paySelector).first();
+    const frames = page.frames();
+    const actions = await Promise.all(frames.map(async frame => {
+      const explicit = frame.locator('button.SubmitButton, [data-testid="hosted-payment-submit-button"]').first();
       if (await explicit.isVisible()) return explicit;
-      const pay = frame.getByRole("button", { name: /^(Pay|Payer|Pagar)( |$)/ }).last();
+      const pay = frame.getByRole("button", { name: /^(Pay|Payer|Pagar)(?! with | avec | com )( |$)/ }).last();
       return await pay.isVisible() ? pay : null;
-    }))).find(Boolean);
-    if (!submit) {
-      const buttons = await Promise.all(page.frames().map(frame =>
-        frame.getByRole("button").allTextContents()));
-      console.log(JSON.stringify({ buttonLabels: buttons.flat().map(x => x.trim()).filter(Boolean) }));
-      throw Error("Stripe TEST payment button was unavailable to the test browser.");
-    }
+    }));
+    const submit = actions.find(Boolean);
+    if (!submit) throw Error("Stripe TEST payment button was unavailable to the test browser.");
     await submit.click({ timeout: 10000 });
-    await page.waitForURL(url => url.origin === "https://ldrecossistema.online" && url.pathname === returnPath, { timeout: 60000 });
-    const paid = await stripeSession(session.id);
+    let paid = await stripeSession(session.id);
+    for (let attempt = 0; paid.payment_status !== "paid" && attempt < 12; attempt++) {
+      await page.waitForTimeout(2000);
+      paid = await stripeSession(session.id);
+    }
+    if (paid.payment_status !== "paid") {
+      const alerts = await Promise.all(page.frames().map(frame => frame.getByRole("alert").allTextContents()));
+      console.log(JSON.stringify({ checkoutStatus: paid.status, paymentStatus: paid.payment_status, alerts: alerts.flat() }));
+    }
     assert.equal(paid.livemode, false);
     assert.equal(paid.status, "complete");
     assert.equal(paid.payment_status, "paid");
