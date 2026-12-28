@@ -4,7 +4,6 @@ import { useLocation } from "@tanstack/react-router";
 
 import { useSupportInbox } from "@/lib/support-inbox";
 import { useI18n } from "@/lib/i18n";
-import { ECOSYSTEM_TICKER } from "@/lib/ecosystem-ticker";
 
 const SUPPORT_URL = "/falar-com-ecossistema";
 
@@ -73,8 +72,6 @@ export function AcademyChatbot() {
   const inlineAssistant = location.pathname === "/cliente/biblioteca";
   const careerActions = { pt:{candidate:"👤 Sou profissional",company:"🏢 Sou empresa",human:"💬 Falar com a LDR"}, en:{candidate:"👤 I’m a professional",company:"🏢 I’m a company",human:"💬 Talk to LDR"}, fr:{candidate:"👤 Je suis professionnel",company:"🏢 Je suis une entreprise",human:"💬 Parler à LDR"}, es:{candidate:"👤 Soy profesional",company:"🏢 Soy empresa",human:"💬 Hablar con LDR"} } as const;
   const c = careerPage ? {...baseCopy,...careerCopy[lang]} : baseCopy;
-  // Keep the fixed announcement on the public home; it must not cover library controls.
-  const showAnnouncement = location.pathname === "/";
   const academicNetwork = location.pathname.startsWith("/cliente/rede-academica");
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Topic | null>(null);
@@ -116,21 +113,6 @@ export function AcademyChatbot() {
 
   return (
     <>
-      {showAnnouncement && (
-        <div className="fixed inset-x-0 top-0 z-[110] overflow-hidden border-b border-[#d6ad63]/30 bg-[#071426] py-2 text-white shadow-sm" role="status" aria-live="polite">
-          <div className="ldr-academy-ticker flex w-max min-w-full items-center motion-reduce:animate-none">
-            {[0,1].map((item) => (
-              <div key={item} className="flex shrink-0 items-center gap-4 px-4 text-[11px] font-bold tracking-[.04em] sm:px-8 sm:text-xs">
-                <span className="text-[#d6ad63]">✦ LDR ESSENCE ACADEMY</span>
-                <span>{ECOSYSTEM_TICKER[lang].join("   ✦   ")}</span>
-                <span className="text-[#d6ad63]">✦</span>
-              </div>
-            ))}
-          </div>
-          <style>{`@keyframes ldrAcademyTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}.ldr-academy-ticker{animation:ldrAcademyTicker 28s linear infinite}@media (prefers-reduced-motion:reduce){.ldr-academy-ticker{animation:none}}`}</style>
-        </div>
-      )}
-
       <div className={inlineAssistant ? "relative z-[30] mx-auto flex max-w-6xl flex-col items-end px-5 py-4" : "fixed z-[95]"} style={inlineAssistant ? undefined : { bottom: academicNetwork ? "calc(11rem + env(safe-area-inset-bottom))" : "calc(5.5rem + env(safe-area-inset-bottom))", right: "calc(1rem + env(safe-area-inset-right))" }}>
 
         {open && (

@@ -439,8 +439,9 @@ html[data-academy-font-scale="120"] .academy-accessibility-shell { font-size: 12
 
 .ldr-hero-copy h1 {
   margin: 0;
-  max-width: 13ch;
-  font-size: clamp(2.4rem, 5.4vw, 5.4rem);
+  max-width: 17ch;
+  text-wrap: balance;
+  font-size: clamp(2.4rem, 5.1vw, 5rem);
   line-height: 1;
   letter-spacing: -.065em;
   font-weight: 800;

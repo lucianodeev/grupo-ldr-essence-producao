@@ -187,7 +187,7 @@ function PublicHome() {
             </div>
           </div>
           <div className="ldr-hero-visual" aria-hidden="true">
-            <img src="/ldr/luciano-reflexao.webp" alt="" width="900" height="1125" fetchPriority="high" />
+            <img src="/ldr/academy-redesign-hero.webp" alt="" width="1000" height="750" fetchPriority="high" />
           </div>
         </div>
       </section>
