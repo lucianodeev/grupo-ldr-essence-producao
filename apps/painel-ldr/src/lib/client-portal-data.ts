@@ -117,9 +117,7 @@ export function useUpdateClientProfile() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["client-context"] });
       queryClient.invalidateQueries({ queryKey: ["client-overview"] });
-      toast.success("Dados atualizados.");
     },
-    onError: () => toast.error("Não foi possível salvar seus dados."),
   });
 }
 
