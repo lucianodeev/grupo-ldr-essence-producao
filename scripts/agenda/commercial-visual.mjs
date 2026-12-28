@@ -142,6 +142,26 @@ try {
       assert.equal(await page.locator('header a[href="/human-room/perfil"]').count(),1);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`Human Room overflow ${width}px ${locale}`);
     }
+    await page.goto(`${origin}/profissional/login?mode=cadastro&lang=pt`,{waitUntil:'networkidle'});
+    await page.getByRole('heading',{name:'Cadastro Profissional',exact:true}).waitFor();
+    await page.goto(`${origin}/painel-profissional/agenda`);
+    await page.waitForURL(/profissional\/login/);
+    await page.goto(`${origin}/carreira/minhas-candidaturas?lang=pt`);
+    await page.getByRole('link',{name:'Entrar para ver minhas candidaturas',exact:true}).click();
+    await page.waitForURL(/cliente\/login/);
+    assert.equal(new URL(page.url()).searchParams.get('next'),'/carreira/minhas-candidaturas');
+    await page.goto(`${origin}/profissional/revisao-inexistente?lang=en`);
+    await page.getByRole('heading',{name:'Profile unavailable',exact:true}).waitFor();
+    await page.goto(`${origin}/human-room/seguranca?lang=fr`);
+    await page.getByRole('heading',{name:'Sécurité et règles d’utilisation',exact:true}).waitFor();
+    await page.goto(`${origin}/human-room/salas/editorial-educacao-futuro?lang=fr`);
+    await page.getByText('Aperçu éditorial',{exact:true}).waitFor();
+    await page.goto(`${origin}/human-room/login?lang=fr`);
+    await page.getByRole('status').getByText('Les salons n’ont pas pu être chargés.',{exact:false}).waitFor();
+    await page.goto(`${origin}/imprensa/sala-de-imprensa?lang=en`);
+    await page.getByRole('navigation',{name:'LDR Imprensa',exact:true}).getByRole('link',{name:'Press room',exact:true}).waitFor();
+    await page.goto(`${origin}/revisao-rota-inexistente?lang=es`);
+    await page.getByRole('heading',{name:'Página no encontrada',exact:true}).waitFor();
     assert.deepEqual(errors,[],`uncaught browser errors ${width}px`);
     console.log(`PASS ${width}px: homepage, selected free proposal, Academy and private login redirect; no browser errors`);
     await page.close();

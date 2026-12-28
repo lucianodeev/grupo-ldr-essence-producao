@@ -32,16 +32,25 @@ const GLOBAL_COPY = {
   es: { plansAria:"Planes empresariales", eyebrow:"Suscripción empresarial LDR", plansTitle:"Planes mensuales para tu empresa", plansText:"La suscripción se renueva automáticamente cada mes. El catálogo de servicios individuales sigue disponible por separado para compras extras, paquetes y futuros productos.", manage:"Gestionar suscripción", essentialRange:"Hasta 10 empleados", month:"/mes", or:"o", essentialCredit:"4 créditos mensuales", employeeBenefits:"Gestión de empleados y beneficios", subscribe:"Ver y suscribirse", proRange:"De 11 a 50 empleados", proCredit:"12 créditos mensuales", proBenefits:"Beneficios recurrentes para equipos en crecimiento", customRange:"A partir de 51 empleados", customPrice:"Calculado en la plataforma", customHint:"según equipo, servicios y créditos", customServices:"Elección de servicios y créditos", realtime:"Precio mensual calculado en tiempo real", configure:"Configurar plan", enter:"Entrar", enterAria:"Entrar en la plataforma", supportAria:"Hablar con el soporte oficial LDR" },
 } as const;
 
+const PAGE_STATUS = {
+  pt: { missing: "Página não encontrada", moved: "O endereço acessado não existe ou foi movido.", failed: "Esta página não carregou", tryAgain: "Tente novamente ou volte ao início.", retry: "Tentar novamente", home: "Ir para o início" },
+  en: { missing: "Page not found", moved: "The address does not exist or has moved.", failed: "This page couldn’t load", tryAgain: "Try again or return to the homepage.", retry: "Try again", home: "Go to homepage" },
+  fr: { missing: "Page introuvable", moved: "Cette adresse n’existe pas ou a changé.", failed: "Cette page n’a pas pu être chargée", tryAgain: "Réessayez ou revenez à l’accueil.", retry: "Réessayer", home: "Revenir à l’accueil" },
+  es: { missing: "Página no encontrada", moved: "Esta dirección no existe o ha cambiado.", failed: "No se pudo cargar esta página", tryAgain: "Inténtalo de nuevo o vuelve al inicio.", retry: "Volver a intentar", home: "Ir al inicio" },
+} as const;
+
 function NotFoundComponent() {
+  const { locale } = useI18n();
+  const t = PAGE_STATUS[locale];
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-primary">404</h1>
-        <h2 className="mt-4 text-xl font-semibold">Acho que pegamos o caminho errado</h2>
-        <p className="mt-2 text-sm text-muted-foreground">O endereço acessado não existe ou foi movido.</p>
+        <p aria-hidden="true" className="text-7xl font-bold text-primary">404</p>
+        <h1 className="mt-4 text-xl font-semibold">{t.missing}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t.moved}</p>
         <div className="mt-6">
           <Link to="/" className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90">
-            Ir para o início
+            {t.home}
           </Link>
         </div>
       </div>
@@ -50,6 +59,8 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+  const { locale } = useI18n();
+  const t = PAGE_STATUS[locale];
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -59,8 +70,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight">Esta página não carregou</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Algo não funcionou como esperado. Tente novamente ou volte ao início.</p>
+        <h1 className="text-xl font-semibold tracking-tight">{t.failed}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t.tryAgain}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -69,10 +80,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
           >
-            Tentar novamente
+            {t.retry}
           </button>
           <a href="/" className="inline-flex items-center justify-center rounded-md border border-border bg-card px-4 py-2 text-sm font-semibold">
-            Ir para o início
+            {t.home}
           </a>
         </div>
       </div>
@@ -112,7 +123,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <I18nProvider>{children}</I18nProvider>
         <Scripts />
       </body>
     </html>
@@ -253,18 +264,16 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <div className="pb-24 sm:pb-28">
-          <Outlet />
-          {showCompanyPlans && <CompanyPlanCards />}
-          {showLdrOneCard && <GlobalLdrOneCard />}
-        </div>
+      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <div className="pb-24 sm:pb-28">
+        <Outlet />
+        {showCompanyPlans && <CompanyPlanCards />}
+        {showLdrOneCard && <GlobalLdrOneCard />}
+      </div>
 
-        <LazyAdSenseScript />
-        <LazyAcademyChatbot />
-        <Toaster richColors position="top-center" />
-      </I18nProvider>
+      <LazyAdSenseScript />
+      <LazyAcademyChatbot />
+      <Toaster richColors position="top-center" />
     </QueryClientProvider>
   );
 }

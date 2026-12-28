@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { humanRoomClient } from "@/lib/human-room-browser";
+import { humanRoomClient, humanRoomConfigured } from "@/lib/human-room-browser";
 import { LanguageSelect, useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/human-room")({
@@ -73,7 +73,24 @@ const COPY = {
 
 function Page() {
   const pathname = useRouterState({ select: state => state.location.pathname });
-  return pathname === "/human-room" || pathname === "/human-room/" ? <Home /> : <Outlet />;
+  const { locale } = useI18n();
+  const t = COPY[locale];
+  const path = pathname.replace(/\/$/, "");
+  if (path === "/human-room") return <Home />;
+  if (!humanRoomConfigured() && path !== "/human-room/seguranca" && path !== "/human-room/salas" && !path.startsWith("/human-room/salas/")) {
+    return (
+      <main className="ldr-home-wrap py-12">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link to="/human-room" className="font-bold text-primary">Human Room</Link>
+          <LanguageSelect />
+        </div>
+        <h1 className="mt-8 font-serif text-3xl font-bold">{t.title}</h1>
+        <p role="status" className="mt-4 text-muted-foreground">{t.failed}</p>
+        <Link to="/human-room/salas" className="ldr-home-button ldr-home-button-primary mt-6">{t.explore}</Link>
+      </main>
+    );
+  }
+  return <Outlet />;
 }
 
 function Home() {

@@ -591,8 +591,12 @@ function detect(): Locale {
   if (typeof window === "undefined") return "pt";
   const query = new URLSearchParams(window.location.search).get("lang")?.slice(0, 2).toLowerCase();
   if (query && (LOCALES as readonly string[]).includes(query)) return query as Locale;
-  const saved = window.localStorage.getItem(STORAGE_KEY);
-  if (saved && (LOCALES as readonly string[]).includes(saved)) return saved as Locale;
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved && (LOCALES as readonly string[]).includes(saved)) return saved as Locale;
+  } catch {
+    // Fall back to the browser language when storage is disabled.
+  }
   const nav = window.navigator.language?.slice(0, 2).toLowerCase();
   return (LOCALES as readonly string[]).includes(nav ?? "") ? (nav as Locale) : "pt";
 }
