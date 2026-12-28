@@ -20,7 +20,7 @@ try {
   });
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true});
   for(const width of [390,1280]){
-    const page=await browser.newPage({viewport:{width,height:900}});
+    const page=await browser.newPage({locale:'pt-BR',viewport:{width,height:900}});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(origin,{waitUntil:'networkidle'});
     await page.getByRole('heading',{name:'Consultoria, tecnologia e pessoas para desenvolver o seu negócio.',exact:true}).waitFor();
@@ -65,7 +65,7 @@ try {
     await page.getByLabel('E-mail profissional',{exact:true}).fill('onboarding@example.invalid');
     await page.getByLabel('Como podemos ajudar?',{exact:true}).fill('Synthetic local form test. Two remote hires with different start dates.');
     await page.getByRole('checkbox',{name:/Autorizo o uso destes dados/}).check();
-    await page.getByRole('button',{name:'Enviar pedido institucional',exact:true}).click();
+    await page.getByRole('button',{name:'Enviar pedido',exact:true}).click();
     await page.getByRole('alert').filter({hasText:'Não foi possível confirmar o pedido.'}).waitFor();
     assert.ok(submitted?.includes('Integração de novos colaboradores'));
     assert.ok(submitted?.includes('https://ldrecossistema.online/empresas/integracao-colaboradores'));
