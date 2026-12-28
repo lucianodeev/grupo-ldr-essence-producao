@@ -1,5 +1,5 @@
 import { curriculumItem } from "@/lib/curriculum-item";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, GraduationCap, LockKeyhole, Sparkles, UsersRound, Video } from "lucide-react";
@@ -11,7 +11,13 @@ import { clientSaveProgress } from "@/lib/learning.functions";
 import { EmbeddedTrainingForum } from "@/components/embedded-training-forum";
 import { PsychoanalysisAudioMoments } from "@/components/psychoanalysis-audio-moments";
 
-export const Route=createFileRoute("/_clientarea/cliente/treinamentos/psicanalise")({component:PsychoanalysisTrainingExperience});
+export const Route=createFileRoute("/_clientarea/cliente/treinamentos/psicanalise")({component:PsychoanalysisTrainingRoute});
+
+function PsychoanalysisTrainingRoute() {
+ const path = useLocation({ select: location => location.pathname.replace(/\/$/, "") });
+ if (path === "/cliente/treinamentos/psicanalise") return <PsychoanalysisTrainingExperience />;
+ return <Outlet />;
+}
 
 type Saved={completed:string[];module:number;lesson:number;answers:Record<string,string>};
 const EMPTY:Saved={completed:[],module:0,lesson:0,answers:{}};
