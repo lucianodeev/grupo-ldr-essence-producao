@@ -13,7 +13,7 @@ export async function hostedServiceCheckout(order: Order, metadata: Record<strin
     "line_items[0][price_data][currency]": order.currency.toLowerCase(),
     "line_items[0][price_data][unit_amount]": String(order.amount_cents),
     "line_items[0][price_data][product_data][name]": order.title, "line_items[0][quantity]": "1" });
-  if (metadata.checkout_kind === "academy_certificate") {
+  if (metadata["checkout_kind"] === "academy_certificate") {
     // Certificates are sold at a fixed amount in the selected BRL or EUR currency.
     params.set("adaptive_pricing[enabled]", "false");
     params.set("payment_method_types[0]", "card");

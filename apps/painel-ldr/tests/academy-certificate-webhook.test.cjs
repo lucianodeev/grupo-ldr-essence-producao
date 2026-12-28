@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { createHmac } = require("node:crypto");
 const test = require("node:test");
+const { readFileSync } = require("node:fs");
 const loader = require("./helpers/load-ts.cjs");
 
 const secret = "whsec_synthetic_certificate_test";
@@ -11,7 +12,7 @@ const eventMetadata = {
   catalog_key: "certificado_formacao_psicanalise",
 };
 
-function fixture() {
+function fixture(orderData = {}) {
   const receipts = new Set();
   const order = {
     id: eventMetadata.order_id,
@@ -23,6 +24,7 @@ function fixture() {
     status: "novo",
     stripe_checkout_session_id: "cs_test_certificate",
     metadata: { ...eventMetadata },
+    ...orderData,
   };
   let writes = 0;
   const db = {
@@ -77,13 +79,16 @@ function fixture() {
         ...patch,
       } },
     });
+    return deliver(raw, signingSecret);
+  }
+  async function deliver(raw, signingSecret = secret) {
     const timestamp = Math.floor(Date.now() / 1000);
     const signature = createHmac("sha256", signingSecret).update(`${timestamp}.${raw}`).digest("hex");
     return post({ request: new Request("https://example.invalid/api/stripe/webhook", {
       method: "POST", headers: { "stripe-signature": `t=${timestamp},v1=${signature}` }, body: raw,
     }) });
   }
-  return { order, send, writes: () => writes };
+  return { order, send, deliver, writes: () => writes };
 }
 
 test("the signed certificate webhook rejects inauthentic and mismatched confirmations", async () => {
@@ -119,4 +124,28 @@ test("unpaid completion stays pending; confirmed payment is idempotent and a ful
   assert.equal((await f.send("evt_late_paid", type)).status, 200);
   assert.equal(f.order.payment_status, "reembolsado");
   assert.equal(f.writes(), 2);
+});
+
+const stripeEventFile = process.env.ACADEMY_STRIPE_EVENT_FILE;
+if (stripeEventFile) test("an actual Stripe TEST completion releases the matching synthetic student order", async () => {
+  const raw = readFileSync(stripeEventFile, "utf8");
+  const event = JSON.parse(raw);
+  const object = event.data.object;
+  const metadata = object.metadata;
+  assert.equal(event.livemode, false);
+  assert.equal(event.type, "checkout.session.completed");
+  assert.equal(object.payment_status, "paid");
+  assert.equal(object.amount_total, 990);
+  assert.equal(object.currency, "eur");
+  assert.equal(metadata.catalog_key, "certificado_formacao_psicanalise");
+  const f = fixture({
+    id: metadata.order_id, customer_id: metadata.customer_id, catalog_key: metadata.catalog_key,
+    stripe_checkout_session_id: object.id, metadata,
+  });
+  assert.equal(f.order.payment_status, "pendente");
+  assert.equal((await f.deliver(raw)).status, 200);
+  assert.equal(f.order.payment_status, "pago");
+  assert.equal(f.order.status, "concluido");
+  assert.equal((await (await f.deliver(raw)).json()).duplicate, true);
+  assert.equal(f.writes(), 1);
 });

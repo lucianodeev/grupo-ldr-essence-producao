@@ -1,3 +1,4 @@
+import { writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { ACADEMY_CERTIFICATE_PRICES } from "../apps/painel-ldr/src/lib/academy-certificate-pricing.ts";
@@ -21,6 +22,22 @@ async function stripeSession(id, action = "") {
   });
   if (!response.ok) throw Error(`Stripe TEST session request failed with HTTP ${response.status}.`);
   return response.json();
+}
+
+async function completedCheckoutEvent(sessionId) {
+  const params = new URLSearchParams({ type: "checkout.session.completed", limit: "50" });
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const response = await fetch(`https://api.stripe.com/v1/events?${params}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      redirect: "error", signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw Error(`Stripe TEST event request failed with HTTP ${response.status}.`);
+    const { data } = await response.json();
+    const event = data.find(e => e.livemode === false && e.data?.object?.id === sessionId);
+    if (event) return event;
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+  throw Error("The Stripe TEST completion event was not available.");
 }
 
 if (!process.argv.includes("--pay-one")) for (const [catalogKey, returnPath] of testCourses) {
@@ -161,6 +178,19 @@ if (process.argv.includes("--pay-one")) {
     assert.equal(paid.amount_total, ACADEMY_CERTIFICATE_PRICES.EUR);
     assert.equal(paid.currency, "eur");
     assert.equal(paid.metadata.order_id, id);
+    if (process.env.ACADEMY_STRIPE_EVENT_FILE) {
+      const event = await completedCheckoutEvent(session.id);
+      // Keep only the fields consumed by the certificate webhook. Do not retain billing details.
+      const object = event.data.object;
+      await writeFile(process.env.ACADEMY_STRIPE_EVENT_FILE, JSON.stringify({
+        id: event.id, type: event.type, livemode: event.livemode,
+        data: { object: {
+          id: object.id, amount_total: object.amount_total, currency: object.currency,
+          payment_status: object.payment_status, payment_intent: object.payment_intent,
+          metadata: object.metadata,
+        } },
+      }), { mode: 0o600 });
+    }
     console.log("Stripe TEST hosted payment confirmed: Psychoanalysis certificate, EUR 990 minor units.");
   } finally {
     await browser.close();

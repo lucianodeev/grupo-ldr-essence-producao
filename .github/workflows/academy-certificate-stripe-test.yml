@@ -41,4 +41,10 @@ jobs:
         env:
           ACADEMY_STRIPE_TEST_KEY: ${{ secrets.LDR_ONE_STRIPE_TEST_SECRET_KEY }}
           ACADEMY_STRIPE_BROWSER_MODULE: /tmp/ldr-certificate-browser/node_modules/playwright/index.mjs
+          ACADEMY_STRIPE_EVENT_FILE: ${{ runner.temp }}/academy-certificate-event.json
         run: node --experimental-strip-types scripts/academy-certificate-stripe-test.mjs --pay-one
+      - name: Replay the actual Stripe TEST event through the application webhook
+        env:
+          ACADEMY_STRIPE_EVENT_FILE: ${{ runner.temp }}/academy-certificate-event.json
+        working-directory: apps/painel-ldr
+        run: node --test tests/academy-certificate-webhook.test.cjs
