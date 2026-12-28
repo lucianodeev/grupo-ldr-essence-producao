@@ -116,7 +116,7 @@ const fixture = {
         });
         await article.waitFor();
         assert.ok((await article.innerText()).length > 1000);
-        const practice = page.getByRole("region", { name: "Percurso prático de 60 horas estimadas" });
+        const practice = page.getByRole("region", { name: "Percurso prático — 60 horas estimadas" });
         await practice.waitFor();
         const practiceText = await practice.innerText();
         assert.ok(practiceText.includes(fixture.practiceGuide.modules[index].title));
@@ -160,12 +160,12 @@ const fixture = {
       failSave = false;
       await complete.click();
       await page.getByRole("status").getByText("1 de 6 unidades concluídas").waitFor();
-      assert.equal(await page.getByRole("button", { name: "Unidade concluída" }).isDisabled(), true);
-      assert.match(await nav.getByRole("button").nth(1).innerText(), /Concluída/);
+      assert.equal(await page.getByRole("button", { name: "Unidade concluída", exact: true }).isDisabled(), true);
+      assert.match(await nav.getByRole("button").nth(1).innerText(), /Unidade concluída/);
       await page.reload();
       await page.getByRole("status").getByText("1 de 6 unidades concluídas").waitFor();
       await nav.getByRole("button").nth(1).click();
-      assert.equal(await page.getByRole("button", { name: "Unidade concluída" }).isDisabled(), true);
+      assert.equal(await page.getByRole("button", { name: "Unidade concluída", exact: true }).isDisabled(), true);
       assert.deepEqual((await page.evaluate(() => window.__writes)).map(([key]) => key), []);
       assert.deepEqual(unexpected, []);
       assert.deepEqual(errors, []);

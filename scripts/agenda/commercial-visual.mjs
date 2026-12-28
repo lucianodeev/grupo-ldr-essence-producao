@@ -20,7 +20,7 @@ try {
   });
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true});
   for(const width of [390,1280]){
-    const page=await browser.newPage({viewport:{width,height:900}});
+    const page=await browser.newPage({locale:'pt-BR',viewport:{width,height:900}});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(origin,{waitUntil:'networkidle'});
     await page.getByRole('heading',{name:'Consultoria, tecnologia e pessoas para desenvolver o seu negócio.',exact:true}).waitFor();
@@ -30,9 +30,9 @@ try {
     await page.screenshot({path:`${evidence}/homepage-${width}.jpg`,fullPage:false});
     const technology=page.getByRole('heading',{name:'Tecnologia, IA e automação',exact:true}).locator('..');
     await technology.getByRole('link',{name:'Solicitar proposta →',exact:true}).click();
-    await page.getByRole('heading',{name:'Vamos construir a proposta certa.',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Solicitar proposta empresarial',exact:true}).waitFor();
     assert.equal(await page.getByLabel('Solução de interesse').inputValue(),'Tecnologia, IA e automação');
-    await page.getByText('Não é necessário pagar para pedir orçamento',{exact:false}).waitFor();
+    await page.getByText('O pedido é gratuito',{exact:false}).waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`proposal overflow ${width}px`);
     await page.screenshot({path:`${evidence}/proposal-${width}.jpg`,fullPage:false});
     await page.goto(`${origin}/empresas/servicos`,{waitUntil:'networkidle'});
@@ -65,7 +65,7 @@ try {
     await page.getByLabel('E-mail profissional',{exact:true}).fill('onboarding@example.invalid');
     await page.getByLabel('Como podemos ajudar?',{exact:true}).fill('Synthetic local form test. Two remote hires with different start dates.');
     await page.getByRole('checkbox',{name:/Autorizo o uso destes dados/}).check();
-    await page.getByRole('button',{name:'Enviar pedido institucional',exact:true}).click();
+    await page.getByRole('button',{name:'Enviar pedido',exact:true}).click();
     await page.getByRole('alert').filter({hasText:'Não foi possível confirmar o pedido.'}).waitFor();
     assert.ok(submitted?.includes('Integração de novos colaboradores'));
     assert.ok(submitted?.includes('https://ldrecossistema.online/empresas/integracao-colaboradores'));

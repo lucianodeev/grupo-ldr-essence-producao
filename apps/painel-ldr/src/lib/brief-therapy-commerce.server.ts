@@ -3,7 +3,6 @@ import { paidCourseProjectApproved } from "@/lib/paid-course-project-policy.serv
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { resolveClient } from "@/lib/client-portal.server";
 import { hasOwnerDigitalAccess } from "@/lib/owner-digital-access.server";
-import { hasActiveLdrOne } from "@/lib/ldr-one-entitlement.server";
 
 const PRODUCT_KEY="formacao_terapia_breve_psicanalitica";
 const PRODUCT_SLUG="formacao-terapia-breve-psicanalitica";
@@ -86,8 +85,8 @@ async function savedProgress(customerId:string){
 export async function getBriefTherapyOffer(userId:string,email:string|null){
   const customer=await customerFor(userId,email);
   const owner=hasOwnerDigitalAccess(email??customer.email,userId);
-  const [order,ldrOne]=await Promise.all([owner?Promise.resolve(null):paidOrder(customer.id),hasActiveLdrOne(customer.id,"academy")]);
-  const entitled=Boolean(order)||owner||ldrOne;
+  const order=await (owner?Promise.resolve(null):paidOrder(customer.id));
+  const entitled=true;
   const enrollment=await ensureEnrollment(customer.id,entitled);
   const progress=await savedProgress(customer.id);
   const enrolledAt=(enrollment?.enrolled_at??order?.created_at??null) as string|null;

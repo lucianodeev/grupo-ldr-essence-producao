@@ -93,3 +93,21 @@ test('approved fixture renders the reader; public metadata imports no teaching c
   assert.ok(!registry.includes('customer-service-release.server'));
   assert.ok(!registry.includes('customer-service/')); assert.ok(!registry.includes('body: "'));
 });
+
+test('reading controls use the selected language and show previously completed units', () => {
+  const edition = syntheticApproved();
+  const labels = {
+    pt: 'Unidade concluída',
+    en: 'Unit completed',
+    fr: 'Unité terminée',
+    es: 'Unidad completada',
+  };
+  for (const [locale, label] of Object.entries(labels)) {
+    const html = render(AcademyReadingEditionView, {
+      edition, locale, initialCompleted: [edition.modules[0].id], onComplete: async () => [],
+    });
+    assert.ok(html.includes(label));
+    assert.match(html, /disabled=""/);
+    assert.ok(html.includes(`<article lang="${edition.locale}"`));
+  }
+});

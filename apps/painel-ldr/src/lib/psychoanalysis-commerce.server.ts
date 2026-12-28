@@ -3,7 +3,6 @@ import { paidCourseProjectApproved } from "@/lib/paid-course-project-policy.serv
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { resolveClient } from "@/lib/client-portal.server";
 import { hasOwnerDigitalAccess } from "@/lib/owner-digital-access.server";
-import { hasActiveLdrOne } from "@/lib/ldr-one-entitlement.server";
 
 const PRODUCT_KEY="formacao_psicanalise";
 const PRODUCT_SLUG="formacao-psicanalise";
@@ -87,8 +86,8 @@ async function savedProgress(customerId:string){
 export async function getPsychoanalysisOffer(userId:string,email:string|null){
   const customer=await customerFor(userId,email);
   const owner=hasOwnerDigitalAccess(email??customer.email,userId);
-  const [order,ldrOne]=await Promise.all([owner?Promise.resolve(null):paidOrder(customer.id),hasActiveLdrOne(customer.id,"academy")]);
-  const entitled=Boolean(order)||owner||ldrOne;
+  const order=await (owner?Promise.resolve(null):paidOrder(customer.id));
+  const entitled=true;
   const enrollment=await ensureEnrollment(customer.id,entitled);
   const progress=await savedProgress(customer.id);
   const enrolledAt=(enrollment?.enrolled_at??order?.created_at??null) as string|null;
@@ -100,7 +99,7 @@ export async function getPsychoanalysisOffer(userId:string,email:string|null){
   return {productKey:PRODUCT_KEY,slug:PRODUCT_SLUG,title:TITLE,priceBrlCents:PRICE_BRL,priceEurCents:PRICE_EUR,regularPriceBrlCents:PRICE_BRL,regularPriceEurCents:PRICE_EUR,launchPromotionActive:false,launchMonths:0,launchStart:null,launchEnd:null,entitled,lifetimeAccess:Boolean(order)||owner,includedInLdrOne:true,minimumMonths:6,maximumMonths:MAXIMUM_MONTHS,minimumDays:MINIMUM_DAYS,liveSessionsIncluded:6,totalModules:15,totalLessons:TOTAL_LESSONS,totalHours:TOTAL_HOURS,enrolledAt,elapsedDays,maxUnlockedLesson,progressPercent,cohortNumber:enrollment?.training_cohorts?.cohort_number??null,cohortCapacity:enrollment?.training_cohorts?.capacity??COHORT_CAPACITY,certificateEligible,certificateAvailableAt:certificateEligible?new Date().toISOString():enrollment?.certificate_available_at??null,customerName:customer.fullName??customer.email??"Aluno"};
 }
 
-export async function createPsychoanalysisCheckout(userId:string, email:string|null, market:Market):Promise<{url:string}> {fail("Novas compras individuais desta formação foram encerradas. O acesso está incluído no LDR ONE.");}
+export async function createPsychoanalysisCheckout(userId:string, email:string|null, market:Market):Promise<{url:string}> {fail("O acesso ao curso é gratuito.");}
 
 // Historical checkout retained for review; the public entry point above stays closed.
 async function legacy_createPsychoanalysisCheckout(userId:string, email:string|null, market:Market) {

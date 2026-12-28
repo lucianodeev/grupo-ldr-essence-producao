@@ -1,3 +1,4 @@
+import { ACADEMY_CERTIFICATE_PRICES } from "@/lib/academy-certificate-pricing";
 import { curriculumItem } from "@/lib/curriculum-item";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -9,6 +10,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   clientCreateDoMamaoProjectReviewCheckout,
+  clientDoMamaoCertificatePayment,
+  clientStartDoMamaoCertificateCheckout,
   clientDoMamaoTrainingExperience,
   clientSaveDoMamaoTrainingState,
   clientSubmitDoMamaoProject,
@@ -73,6 +76,24 @@ function DoMamaoTraining(){
   const [question,setQuestion]=useState("");
   const [projectTitle,setProjectTitle]=useState(""); const [projectUrl,setProjectUrl]=useState(""); const [projectText,setProjectText]=useState("");
 
+  const certificatePaymentFn = useServerFn(clientDoMamaoCertificatePayment);
+  const startCertificateCheckout = useServerFn(clientStartDoMamaoCertificateCheckout);
+  const certificateEligible = Boolean(completedAt && certificateAt && Date.parse(certificateAt) <= Date.now());
+  const certificatePayment = useQuery({
+    queryKey: ["do-mamao-certificate-payment"],
+    queryFn: () => certificatePaymentFn({}),
+    enabled: certificateEligible,
+  });
+  const certificateCheckout = useMutation({
+    mutationFn: startCertificateCheckout,
+    onSuccess: ({ url }) => window.location.assign(url),
+  });
+  const certificateCopy = {
+    pt: ["Certificado opcional", "Verificar pagamento", "Não foi possível iniciar o pagamento."],
+    en: ["Optional certificate", "Check payment", "Payment could not be started."],
+    fr: ["Certificat facultatif", "Vérifier le paiement", "Impossible de lancer le paiement."],
+    es: ["Certificado opcional", "Verificar pago", "No se pudo iniciar el pago."],
+  }[locale];
   const experienceFn=useServerFn(clientDoMamaoTrainingExperience);
   const saveFn=useServerFn(clientSaveDoMamaoTrainingState);
   const learningFn=useServerFn(clientLearningHub);
@@ -133,7 +154,7 @@ function DoMamaoTraining(){
   const sessions=learning?.sessions?.filter((x:any)=>x.training_id===data.trainingId)??[];
   const announcements=(learning?.announcements?.filter((x:any)=>x.training_id===data.trainingId)??[]).slice(0,5);
   const comments=(learning?.comments?.filter((x:any)=>x.training_id===data.trainingId)??[]).slice(-10);
-  const certificateReady=Boolean(completedAt&&certificateAt&&Date.now()>=new Date(certificateAt).getTime());
+  const certificateReady=certificateEligible && certificatePayment.data?.certificatePaid === true;
 
   function updateDay(mutator:(draft:DayState)=>DayState){
     const source=activitiesRef.current;
@@ -229,7 +250,19 @@ function DoMamaoTraining(){
       />}
 
       {area==="manual"&&<>
-        <section className={`rounded-3xl border p-5 ${card}`}><p className="text-xs font-black uppercase tracking-[.15em] text-[#a67618]">Dashboard</p><h2 className="mt-1 font-serif text-3xl font-bold">{c["manualTitle"]}</h2><p className="mt-3 leading-7 opacity-75">{c["manualText"]}</p><div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{Object.keys(groupedManual).length?Object.entries(groupedManual).map(([section,count])=><div key={section} className={`rounded-2xl p-4 ${soft}`}><p className="text-xs font-bold uppercase tracking-wide text-[#9e7119]">{section}</p><p className="mt-2 text-2xl font-black">{count}</p><p className="text-xs opacity-65">{locale==="pt"?"aulas consolidadas":locale==="fr"?"cours consolidés":locale==="es"?"clases consolidadas":"lessons consolidated"}</p></div>):<p className="text-sm opacity-65">{c["manualEmpty"]}</p>}</div><label className="mt-6 block"><span className="font-bold">{c["signature"]}</span><p className="mt-1 text-sm opacity-65">{c["signatureHelp"]}</p><input value={signature} onChange={e=>setSignature(e.target.value)} className={`mt-2 min-h-12 w-full rounded-2xl border px-4 ${input}`}/></label><div className="mt-5 flex flex-col gap-2 sm:flex-row"><button onClick={generateManualPdf} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#5b0824] px-5 py-3 font-black text-white"><Download className="h-4 w-4"/>{c["downloadManual"]}</button><button onClick={generateCertificatePdf} disabled={!certificateReady} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[#d7ad54] px-5 py-3 font-black disabled:opacity-35"><GraduationCap className="h-4 w-4"/>{c["downloadCertificate"]}</button></div>{!certificateReady?<p className="mt-3 text-sm opacity-65">{c["certificateWait"]}</p>:null}</section>
+        <section className={`rounded-3xl border p-5 ${card}`}><p className="text-xs font-black uppercase tracking-[.15em] text-[#a67618]">Dashboard</p><h2 className="mt-1 font-serif text-3xl font-bold">{c["manualTitle"]}</h2><p className="mt-3 leading-7 opacity-75">{c["manualText"]}</p><div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{Object.keys(groupedManual).length?Object.entries(groupedManual).map(([section,count])=><div key={section} className={`rounded-2xl p-4 ${soft}`}><p className="text-xs font-bold uppercase tracking-wide text-[#9e7119]">{section}</p><p className="mt-2 text-2xl font-black">{count}</p><p className="text-xs opacity-65">{locale==="pt"?"aulas consolidadas":locale==="fr"?"cours consolidés":locale==="es"?"clases consolidadas":"lessons consolidated"}</p></div>):<p className="text-sm opacity-65">{c["manualEmpty"]}</p>}</div><label className="mt-6 block"><span className="font-bold">{c["signature"]}</span><p className="mt-1 text-sm opacity-65">{c["signatureHelp"]}</p><input value={signature} onChange={e=>setSignature(e.target.value)} className={`mt-2 min-h-12 w-full rounded-2xl border px-4 ${input}`}/></label><div className="mt-5 flex flex-col gap-2 sm:flex-row"><button onClick={generateManualPdf} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#5b0824] px-5 py-3 font-black text-white"><Download className="h-4 w-4"/>{c["downloadManual"]}</button><button onClick={generateCertificatePdf} disabled={!certificateReady} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[#d7ad54] px-5 py-3 font-black disabled:opacity-35"><GraduationCap className="h-4 w-4"/>{c["downloadCertificate"]}</button></div>{!certificateEligible && <p className="mt-3 text-sm opacity-65">{c["certificateWait"]}</p>}
+      {certificateEligible && !certificateReady && <div className="mt-4 flex flex-wrap items-center gap-3">
+        <p>{certificateCopy[0]}</p>
+        {(["BRL","EUR"] as const).map(currency=>(
+          <button key={currency} type="button" disabled={certificateCheckout.isPending || certificatePayment.isFetching || certificatePayment.isError}
+            className="min-h-11 rounded-xl border px-4 font-bold disabled:opacity-60"
+            onClick={()=>certificateCheckout.mutate({data:{currency}})}>
+            {new Intl.NumberFormat(currency==="BRL"?"pt-BR":locale,{style:"currency",currency}).format(ACADEMY_CERTIFICATE_PRICES[currency]/100)}
+          </button>
+        ))}
+        <button type="button" className="underline" onClick={()=>void certificatePayment.refetch()}>{certificateCopy[1]}</button>
+        {certificateCheckout.isError && <p role="alert">{certificateCopy[2]}</p>}
+      </div>}</section>
         <section className={`rounded-3xl border p-5 ${card}`}><h2 className="font-serif text-2xl font-bold">{c["program"]}</h2><div className="mt-4 space-y-3">{PROGRAM_SUMMARY[locale].map(x=><div key={x} className={`rounded-2xl p-4 text-sm leading-6 ${soft}`}>{x}</div>)}</div></section>
       </>}
 

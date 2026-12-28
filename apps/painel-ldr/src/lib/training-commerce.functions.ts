@@ -66,3 +66,21 @@ export const clientSaveDoMamaoTrainingState = createServerFn({ method: "POST" })
     const { saveDoMamaoTrainingState } = await import("@/lib/training-commerce.server");
     return saveDoMamaoTrainingState(context.userId, emailOf(context.claims), data.state);
   });
+
+export const clientDoMamaoCertificatePayment = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { getDoMamaoCertificatePayment } = await import("@/lib/academy-certificate-checkout.server");
+    return getDoMamaoCertificatePayment(context.userId, emailOf(context.claims));
+  });
+
+export const clientStartDoMamaoCertificateCheckout = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { currency: "BRL" | "EUR" }) => {
+    if (data?.currency !== "BRL" && data?.currency !== "EUR") throw Error("Moeda inválida.");
+    return data;
+  })
+  .handler(async ({ context, data }) => {
+    const { startAcademyCertificateCheckout } = await import("@/lib/academy-certificate-checkout.server");
+    return startAcademyCertificateCheckout(context.userId, emailOf(context.claims), data.currency, "doMamao");
+  });

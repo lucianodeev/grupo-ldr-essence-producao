@@ -22,7 +22,14 @@ export const Route = createFileRoute("/_clientarea/cliente/cursos/assinatura/$sl
 type Locale = "pt" | "en" | "fr" | "es";
 const UI = {
   pt: {
-    badge: "DISPONÍVEL COM LDR ONE",
+    readingError: "Não foi possível carregar a edição. O progresso anterior foi preservado.",
+    retry: "Tentar novamente",
+    readingNotice: "Edição de leitura e autoavaliação em português. A estimativa exclui as atividades e não corresponde a carga horária certificada.",
+    historicalProgress: "Progresso histórico preservado",
+    historicalCurriculum: "Consultar currículo histórico e progresso anterior",
+    curriculum: "Currículo e progresso",
+    materialsNotice: "Lista de materiais previstos. Arquivos e disponibilidade pendentes de verificação.",
+    badge: "CURSO GRATUITO",
     module: "Módulo",
     progress: "Seu progresso",
     prev: "Anterior",
@@ -33,14 +40,21 @@ const UI = {
     materials: "Materiais complementares",
     certificate: (hours: number) =>
       `Certificado de ${hours} horas após a conclusão dos requisitos do curso.`,
-    checking: "Verificando sua assinatura…",
-    locked: "Este curso é exclusivo para assinantes da LDR Academy.",
-    subscribe: "VER ASSINATURA",
+    checking: "Carregando o curso…",
+    locked: "O curso está indisponível neste momento.",
+    library: "VOLTAR À BIBLIOTECA",
     notFound: "Curso não encontrado.",
     hours: (hours: number) => `${hours} horas · Curso Livre · 100% online`,
   },
   en: {
-    badge: "INCLUDED IN SUBSCRIPTION",
+    readingError: "The edition could not be loaded. Your previous progress was preserved.",
+    retry: "Try again",
+    readingNotice: "The reading and self-assessment edition is in Portuguese. The estimate excludes activities and does not represent certified hours.",
+    historicalProgress: "Previous progress preserved",
+    historicalCurriculum: "View previous curriculum and progress",
+    curriculum: "Curriculum and progress",
+    materialsNotice: "Planned materials. Files and availability are pending verification.",
+    badge: "FREE COURSE",
     module: "Module",
     progress: "Your progress",
     prev: "Previous",
@@ -51,14 +65,21 @@ const UI = {
     materials: "Complementary materials",
     certificate: (hours: number) =>
       `${hours}-hour certificate after completing the course requirements.`,
-    checking: "Checking your subscription…",
-    locked: "This course is exclusive to LDR Academy subscribers.",
-    subscribe: "VIEW SUBSCRIPTION",
+    checking: "Loading the course…",
+    locked: "This course is currently unavailable.",
+    library: "BACK TO THE LIBRARY",
     notFound: "Course not found.",
     hours: (hours: number) => `${hours} hours · Non-degree course · 100% online`,
   },
   fr: {
-    badge: "INCLUS DANS L’ABONNEMENT",
+    readingError: "Impossible de charger cette édition. Votre progression précédente a été conservée.",
+    retry: "Réessayer",
+    readingNotice: "L’édition de lecture et d’autoévaluation est en portugais. L’estimation exclut les activités et ne correspond pas à des heures certifiées.",
+    historicalProgress: "Progression précédente conservée",
+    historicalCurriculum: "Consulter le programme et la progression antérieurs",
+    curriculum: "Programme et progression",
+    materialsNotice: "Supports prévus. Fichiers et disponibilité à vérifier.",
+    badge: "COURS GRATUIT",
     module: "Module",
     progress: "Votre progression",
     prev: "Précédent",
@@ -69,14 +90,21 @@ const UI = {
     materials: "Matériels complémentaires",
     certificate: (hours: number) =>
       `Certificat de ${hours} heures après validation des exigences du cours.`,
-    checking: "Vérification de votre abonnement…",
-    locked: "Ce cours est réservé aux abonnés de la LDR Academy.",
-    subscribe: "VOIR L’ABONNEMENT",
+    checking: "Chargement du cours…",
+    locked: "Ce cours est actuellement indisponible.",
+    library: "RETOUR À LA BIBLIOTHÈQUE",
     notFound: "Cours introuvable.",
     hours: (hours: number) => `${hours} heures · Cours libre · 100% en ligne`,
   },
   es: {
-    badge: "INCLUIDO EN LA SUSCRIPCIÓN",
+    readingError: "No se pudo cargar la edición. Se conservó tu progreso anterior.",
+    retry: "Volver a intentar",
+    readingNotice: "La edición de lectura y autoevaluación está en portugués. La estimación excluye las actividades y no equivale a horas certificadas.",
+    historicalProgress: "Progreso anterior conservado",
+    historicalCurriculum: "Consultar el programa y el progreso anteriores",
+    curriculum: "Programa y progreso",
+    materialsNotice: "Materiales previstos. Archivos y disponibilidad pendientes de verificación.",
+    badge: "CURSO GRATUITO",
     module: "Módulo",
     progress: "Tu progreso",
     prev: "Anterior",
@@ -87,9 +115,9 @@ const UI = {
     materials: "Materiales complementarios",
     certificate: (hours: number) =>
       `Certificado de ${hours} horas tras completar los requisitos del curso.`,
-    checking: "Verificando tu suscripción…",
-    locked: "Este curso es exclusivo para suscriptores de LDR Academy.",
-    subscribe: "VER SUSCRIPCIÓN",
+    checking: "Cargando el curso…",
+    locked: "Este curso no está disponible en este momento.",
+    library: "VOLVER A LA BIBLIOTECA",
     notFound: "Curso no encontrado.",
     hours: (hours: number) => `${hours} horas · Curso libre · 100% online`,
   },
@@ -173,9 +201,9 @@ function Page() {
   if (readingError)
     return (
       <section role="alert" className="s8-card">
-        Não foi possível carregar a edição. O progresso anterior foi preservado.{" "}
+        {u.readingError}{" "}
         <button type="button" onClick={() => window.location.reload()} className="underline">
-          Tentar novamente
+          {u.retry}
         </button>
       </section>
     );
@@ -189,7 +217,7 @@ function Page() {
           to="/cliente/biblioteca"
           className="mt-6 inline-flex rounded-xl bg-[#071426] px-5 py-3 font-black text-white"
         >
-          {u.subscribe}
+          {u.library}
         </Link>
       </section>
     );
@@ -206,13 +234,13 @@ function Page() {
           {u.badge}
         </span>
         <h1 className="mt-4 font-serif text-3xl text-[#fff7e7]">{course.name[locale]}</h1>
-        <p className="mt-2 max-w-4xl text-white/80">{readingMetadata?.summary ?? course.description[locale]}</p>
+        <p className="mt-2 max-w-4xl text-white/80">{(locale === "pt" ? readingMetadata?.summary : undefined) ?? course.description[locale]}</p>
         <p className="mt-3 text-sm font-semibold text-white/70">
           {readingLabel ?? u.hours(course.hours)}
         </p>
         <p className="mt-2 text-sm text-[#f4d99a]">
           {readingLabel
-            ? "Edição de leitura e autoavaliação em português. A estimativa exclui a execução das atividades; não é carga horária certificada."
+            ? u.readingNotice
             : locale === "pt"
               ? "Roteiro curricular em revisão. Aulas aprofundadas, materiais e carga horária por validar; esta edição não emite novos certificados."
               : locale === "fr"
@@ -223,7 +251,7 @@ function Page() {
         </p>
         <div className="mt-5 max-w-sm">
           <div className="flex justify-between text-xs font-black">
-            <span>{readingLabel ? "Progresso histórico preservado" : u.progress}</span>
+            <span>{readingLabel ? u.historicalProgress : u.progress}</span>
             <span>{progress}%</span>
           </div>
           <div className="mt-2 h-2 rounded-full bg-white/15">
@@ -234,6 +262,7 @@ function Page() {
 
       {edition && (
         <AcademyReadingEditionView
+          locale={locale}
           key={edition.editionId}
           edition={edition}
           initialCompleted={readingEdition?.completedUnits}
@@ -245,9 +274,7 @@ function Page() {
 
       <details open={!readingLabel}>
         <summary className="mb-4 cursor-pointer rounded-xl border p-4 font-semibold">
-          {readingLabel
-            ? "Consultar currículo histórico e progresso anterior"
-            : "Currículo e progresso"}
+          {readingLabel ? u.historicalCurriculum : u.curriculum}
         </summary>
         <section className="grid gap-4 lg:grid-cols-[300px_1fr]">
           <aside className="rounded-2xl border bg-white p-3">
@@ -285,7 +312,7 @@ function Page() {
               <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
                 <h3 className="font-black text-slate-900">{u.materials}</h3>
                 <p className="mt-2 text-sm text-slate-600">
-                  Lista de materiais previstos; ficheiros e disponibilidade por verificar.
+                  {u.materialsNotice}
                 </p>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-700">
                   {course.materials.map((item) => (

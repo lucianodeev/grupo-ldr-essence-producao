@@ -2,6 +2,69 @@ import { Fragment, useState } from "react";
 import type { AcademyReadingEdition } from "@/lib/academy-reading-editions";
 import { isApprovedReadingEdition, isReleasedAcademyPracticeGuide } from "@/lib/academy-reading-editions";
 
+const COPY = {
+  "pt": {
+    "table": "Tabela da unidade",
+    "title": "Edição de leitura",
+    "intro": "Esta edição não altera as conclusões nem o progresso do currículo histórico e não emite certificados.",
+    "estimate": "Leitura estimada em {range} minutos, sem contar exercícios.",
+    "progress": "{done} de {total} unidades concluídas",
+    "units": "Unidades da edição de leitura",
+    "practice": "Percurso prático — 60 horas estimadas",
+    "practiceTime": "12 h de estudo, 18 h de exercícios, 12 h de casos, 14 h de projeto e 4 h de revisão. O tempo é estimado, não é duração validada nem carga horária certificada.",
+    "done": "Unidade concluída",
+    "saving": "Salvando…",
+    "mark": "Marcar como concluída",
+    "loadError": "Não foi possível consultar o progresso. Recarregue a página ou tente concluir a unidade.",
+    "saveError": "Não foi possível confirmar a conclusão. Tente novamente."
+  },
+  "en": {
+    "table": "Unit table",
+    "title": "Reading edition",
+    "intro": "This edition does not change previous completions or progress and does not issue certificates.",
+    "estimate": "Estimated reading time is {range} minutes, excluding exercises.",
+    "progress": "{done} of {total} units completed",
+    "units": "Reading edition units",
+    "practice": "Practice guide · estimated 60 hours",
+    "practiceTime": "12 hours of study, 18 of exercises, 12 of case studies, 14 of project work and 4 of review. These are estimated hours.",
+    "done": "Unit completed",
+    "saving": "Saving…",
+    "mark": "Mark as complete",
+    "loadError": "Progress could not be loaded. Reload the page or try completing the unit.",
+    "saveError": "Completion could not be confirmed. Try again."
+  },
+  "fr": {
+    "table": "Tableau de l’unité",
+    "title": "Édition de lecture",
+    "intro": "Cette édition ne modifie pas les validations ni la progression antérieures et ne délivre pas de certificat.",
+    "estimate": "Temps de lecture estimé à {range} minutes, hors exercices.",
+    "progress": "{done} unités sur {total} terminées",
+    "units": "Unités de l’édition de lecture",
+    "practice": "Parcours pratique · 60 heures estimées",
+    "practiceTime": "12 h d’étude, 18 h d’exercices, 12 h d’études de cas, 14 h de projet et 4 h de révision. Ces durées sont estimées.",
+    "done": "Unité terminée",
+    "saving": "Enregistrement…",
+    "mark": "Marquer comme terminée",
+    "loadError": "Impossible de charger la progression. Actualisez la page ou essayez de terminer l’unité.",
+    "saveError": "Impossible de confirmer la fin de l’unité. Réessayez."
+  },
+  "es": {
+    "table": "Tabla de la unidad",
+    "title": "Edición de lectura",
+    "intro": "Esta edición no modifica las finalizaciones ni el progreso anteriores y no emite certificados.",
+    "estimate": "Tiempo de lectura estimado de {range} minutos, sin contar ejercicios.",
+    "progress": "{done} de {total} unidades completadas",
+    "units": "Unidades de la edición de lectura",
+    "practice": "Recorrido práctico · 60 horas estimadas",
+    "practiceTime": "12 h de estudio, 18 h de ejercicios, 12 h de casos, 14 h de proyecto y 4 h de revisión. Son horas estimadas.",
+    "done": "Unidad completada",
+    "saving": "Guardando…",
+    "mark": "Marcar como completada",
+    "loadError": "No se pudo cargar el progreso. Recarga la página o intenta completar la unidad.",
+    "saveError": "No se pudo confirmar la finalización. Vuelve a intentarlo."
+  }
+} as const;
+
 // Intentionally small Markdown subset. React escapes raw HTML and URLs stay text.
 function Inline({ text }: { text: string }) {
   return (
@@ -18,7 +81,7 @@ function Inline({ text }: { text: string }) {
     </>
   );
 }
-export function AcademyMarkdown({ body }: { body: string }) {
+export function AcademyMarkdown({ body, locale = "pt" }: { body: string; locale?: keyof typeof COPY }) {
   return (
     <div className="space-y-5 leading-8 text-slate-700">
       {body
@@ -38,7 +101,7 @@ export function AcademyMarkdown({ body }: { body: string }) {
                 key={index}
                 className="overflow-x-auto"
                 role="region"
-                aria-label="Tabela da unidade"
+                aria-label={COPY[locale].table}
                 tabIndex={0}
               >
                 <table className="w-full border-collapse text-left text-sm">
@@ -89,18 +152,21 @@ export function AcademyMarkdown({ body }: { body: string }) {
 export function AcademyReadingEditionView({
   edition,
   initialCompleted,
+  locale = "pt",
   onComplete,
 }: {
   edition: AcademyReadingEdition;
+  locale?: keyof typeof COPY;
   initialCompleted?: string[] | null;
   onComplete?: (unitId: string) => Promise<string[]>;
 }) {
+  const t = COPY[locale];
   const [index, setIndex] = useState(0);
   const [completed, setCompleted] = useState(initialCompleted ?? []);
   const [pendingUnit, setPendingUnit] = useState<string | null>(null);
-  const [error, setError] = useState(initialCompleted === null
-    ? "Não foi possível consultar o progresso. Recarregue a página ou tente concluir a unidade."
-    : null);
+  const [error, setError] = useState<"loadError" | "saveError" | null>(
+    initialCompleted === null ? "loadError" : null,
+  );
 
   // Defense in depth: the component must not display pending candidates even in a direct mount.
   if (!isApprovedReadingEdition(edition)) return null;
@@ -113,7 +179,7 @@ export function AcademyReadingEditionView({
     try {
       setCompleted(await onComplete(unit.id));
     } catch {
-      setError("Não foi possível confirmar a conclusão. Tente novamente.");
+      setError("saveError");
     } finally {
       setPendingUnit(null);
     }
@@ -122,32 +188,27 @@ export function AcademyReadingEditionView({
   const practiceUnit = practiceGuide?.modules.find(module => module.id === unit.id);
   return (
     <section
-      lang={edition.locale}
       className="rounded-2xl border bg-white p-5 sm:p-8"
-      aria-label="Edição de leitura"
+      aria-label={t.title}
     >
-      <h2 className="font-serif text-2xl">Edição de leitura</h2>
+      <h2 className="font-serif text-2xl">{t.title}</h2>
       <p className="mt-3 text-sm text-slate-600">
-        Estas unidades pertencem a uma edição separada. A navegação não altera as conclusões nem o
-        progresso do currículo histórico e não emite certificados.
+        {t.intro}
       </p>
       {edition.releaseMode === "reading-only" && (
         <p className="mt-3 text-sm text-slate-600">
-          Leitura estimada: {edition.estimatedReadingMinutes?.min}–
-          {edition.estimatedReadingMinutes?.max} minutos. Estimativa de leitura a 200–250
-          palavras/minuto; a execução dos exercícios varia conforme o ritmo do aluno. Sem carga
-          horária certificada.
+          {t.estimate.replace("{range}", `${edition.estimatedReadingMinutes?.min}–${edition.estimatedReadingMinutes?.max}`)}
         </p>
       )}
       {edition.releaseDisclosure && (
-        <p className="mt-3 text-sm text-slate-600">{edition.releaseDisclosure}</p>
+        <p className="mt-3 text-sm text-slate-600" lang={edition.locale}>{edition.releaseDisclosure}</p>
       )}
       {onComplete && (
         <p role="status" className="mt-3 text-sm font-semibold text-slate-700">
-          {completed.length} de {edition.modules.length} unidades concluídas
+          {t.progress.replace("{done}", String(completed.length)).replace("{total}", String(edition.modules.length))}
         </p>
       )}
-      <nav aria-label="Unidades da edição de leitura" className="my-5">
+      <nav aria-label={t.units} className="my-5">
         <ol className="space-y-2">
           {edition.modules.map((module, i) => (
             <li key={module.id}>
@@ -157,26 +218,25 @@ export function AcademyReadingEditionView({
                 aria-current={unit.id === module.id ? "step" : undefined}
                 className="text-left font-semibold underline focus-visible:outline-2"
               >
-                {i + 1}. {module.title}
-                {completed.includes(module.id) && " · Concluída"}
+                <span lang={edition.locale}>{i + 1}. {module.title}</span>
+                {completed.includes(module.id) && ` · ${t.done}`}
               </button>
             </li>
           ))}
         </ol>
       </nav>
-      <article aria-label={unit.title}>
+      <article lang={edition.locale} aria-label={unit.title}>
         <h2 className="mb-5 font-serif text-3xl">{unit.title}</h2>
-        <AcademyMarkdown body={unit.body} />
+        <AcademyMarkdown locale={locale} body={unit.body} />
       </article>
       {practiceGuide && practiceUnit && (
-        <section aria-label="Percurso prático de 60 horas estimadas" className="mt-10 space-y-5 border-t pt-8">
-          <h2 className="font-serif text-2xl">Percurso prático — 60 horas estimadas</h2>
+        <section aria-label={t.practice} className="mt-10 space-y-5 border-t pt-8">
+          <h2 className="font-serif text-2xl">{t.practice}</h2>
           <p className="text-sm text-slate-600">
-            12 h de estudo ativo · 18 h de exercícios · 12 h de casos · 14 h de projeto · 4 h de avaliação e revisão.
-            Estimativa para as seis unidades; não é duração validada nem carga horária certificada.
+            {t.practiceTime}
           </p>
-          <p className="text-sm text-slate-600">{practiceGuide.reviewDisclosure}</p>
-          <AcademyMarkdown body={practiceUnit.body} />
+          <p className="text-sm text-slate-600" lang={edition.locale}>{practiceGuide.reviewDisclosure}</p>
+          <div lang={edition.locale}><AcademyMarkdown locale={locale} body={practiceUnit.body} /></div>
         </section>
       )}
       {onComplete && (
@@ -187,9 +247,9 @@ export function AcademyReadingEditionView({
             onClick={completeUnit}
             className="min-h-11 rounded-xl bg-[#071426] px-4 py-2 font-bold text-white disabled:opacity-60"
           >
-            {unitCompleted ? "Unidade concluída" : pendingUnit === unit.id ? "A guardar…" : "Marcar como concluída"}
+            {unitCompleted ? t.done : pendingUnit === unit.id ? t.saving : t.mark}
           </button>
-          {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+          {error && <p role="alert" className="mt-3 text-sm text-red-700">{t[error]}</p>}
         </div>
       )}
     </section>

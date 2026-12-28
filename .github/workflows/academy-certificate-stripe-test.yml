@@ -1,0 +1,60 @@
+name: Academy certificate Stripe TEST checkout
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/academy-certificate-stripe-test.yml'
+      - 'scripts/academy-certificate-stripe-test.mjs'
+      - 'apps/painel-ldr/src/lib/academy-certificate-*.ts'
+      - 'apps/painel-ldr/src/lib/service-checkout-provider.server.ts'
+      - 'apps/painel-ldr/src/routes/api/stripe/webhook.ts'
+      - 'apps/painel-ldr/tests/academy-certificate-*.test.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certificate-checkout:
+    if: github.repository == 'lucianodeev/grupo-ldr-essence-producao' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/academy-gratuita-rh-i18n') || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'academy-gratuita-rh-i18n'))
+    runs-on: ubuntu-latest
+    environment: ldr-one-sandbox
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Validate certificate authorization and signed webhook locally
+        working-directory: apps/painel-ldr
+        run: node --test tests/academy-certificate-checkout.test.cjs tests/academy-certificate-webhook.test.cjs
+      - name: Create, verify and expire hosted sessions in Stripe TEST
+        env:
+          ACADEMY_STRIPE_TEST_KEY: ${{ secrets.LDR_ONE_STRIPE_TEST_SECRET_KEY }}
+        run: node --experimental-strip-types scripts/academy-certificate-stripe-test.mjs
+
+      - name: Install Chromium for a hosted Stripe TEST payment
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          npm install --prefix /tmp/ldr-certificate-browser --no-audit --no-fund playwright@1.62.1
+          /tmp/ldr-certificate-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Pay one hosted certificate with a Stripe test card
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ACADEMY_STRIPE_TEST_KEY: ${{ secrets.LDR_ONE_STRIPE_TEST_SECRET_KEY }}
+          ACADEMY_STRIPE_BROWSER_MODULE: /tmp/ldr-certificate-browser/node_modules/playwright/index.mjs
+          ACADEMY_STRIPE_EVENT_FILE: ${{ runner.temp }}/academy-certificate-event.json
+        run: node --experimental-strip-types scripts/academy-certificate-stripe-test.mjs --pay-one
+      - name: Retrieve the previously confirmed certificate payment from Stripe TEST
+        if: github.event_name == 'pull_request'
+        env:
+          ACADEMY_STRIPE_TEST_KEY: ${{ secrets.LDR_ONE_STRIPE_TEST_SECRET_KEY }}
+          # The hosted payment completed in workflow run 52277233745.
+          ACADEMY_PROOF_FROM: '2026-12-28T10:36:00Z'
+          ACADEMY_STRIPE_EVENT_FILE: ${{ runner.temp }}/academy-certificate-event.json
+        run: node --experimental-strip-types scripts/academy-certificate-stripe-test.mjs --replay-test-payment
+      - name: Replay the actual Stripe TEST event through the application webhook
+        env:
+          ACADEMY_STRIPE_EVENT_FILE: ${{ runner.temp }}/academy-certificate-event.json
+        working-directory: apps/painel-ldr
+        run: node --test tests/academy-certificate-webhook.test.cjs
