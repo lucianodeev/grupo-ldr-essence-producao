@@ -78,16 +78,30 @@ if (process.argv.includes("--pay-one")) {
     const page = await browser.newPage({ locale: "en-US" });
     await page.route("https://ldrecossistema.online/**", route => route.fulfill({ status: 200, body: "Synthetic return" }));
     await page.goto(session.url, { waitUntil: "domcontentloaded" });
-    const card = page.locator("#cardNumber");
-    if (!(await card.isVisible())) {
-      const cardChoice = page.getByRole("button", { name: /^(Card|Credit or debit card)$/i });
-      if (await cardChoice.count()) await cardChoice.first().click();
+    const cardSelector = '#cardNumber, input[autocomplete="cc-number"], input[name="cardNumber"]';
+    for (let attempt = 0; attempt < 20; attempt++) {
+      if (await Promise.any(page.frames().map(async frame => {
+        if (await frame.locator(cardSelector).first().isVisible()) return true;
+        throw Error();
+      })).catch(() => false)) break;
+      const choice = page.getByText(/^(Card|Credit or debit card|Pay with card)$/i).first();
+      if (await choice.isVisible()) await choice.click({ timeout: 1000 }).catch(() => {});
+      await page.waitForTimeout(500);
     }
-    await card.fill("4242424242424242");
-    await page.locator("#cardExpiry").fill("1234");
-    await page.locator("#cardCvc").fill("123");
-    await page.locator("#billingName").fill("LDR Certificate Test");
-    const postal = page.locator("#billingPostalCode");
+    const cardFrame = (await Promise.all(page.frames().map(async frame =>
+      await frame.locator(cardSelector).first().isVisible() ? frame : null))).find(Boolean);
+    if (!cardFrame) {
+      const fieldNames = await Promise.all(page.frames().map(frame => frame.locator("input").evaluateAll(inputs =>
+        inputs.map(input => ({ id: input.id, name: input.name, autocomplete: input.autocomplete })))));
+      console.log(JSON.stringify({ title: await page.title(), fields: fieldNames, frameCount: page.frames().length }));
+      throw Error("Stripe TEST hosted card fields were unavailable to the test browser.");
+    }
+    await cardFrame.locator(cardSelector).first().fill("4242424242424242");
+    await cardFrame.locator('#cardExpiry, input[autocomplete="cc-exp"], input[name="cardExpiry"]').first().fill("1234");
+    await cardFrame.locator('#cardCvc, input[autocomplete="cc-csc"], input[name="cardCvc"]').first().fill("123");
+    const name = page.locator('#billingName, input[autocomplete="cc-name"]').first();
+    if (await name.isVisible()) await name.fill("LDR Certificate Test");
+    const postal = page.locator('#billingPostalCode, input[autocomplete="postal-code"]').first();
     if (await postal.isVisible()) await postal.fill("10001");
     await page.locator('button[type="submit"]').last().click();
     await page.waitForURL(url => url.origin === "https://ldrecossistema.online" && url.pathname === returnPath, { timeout: 60000 });
