@@ -262,6 +262,7 @@ function Page() {
 
       {edition && (
         <AcademyReadingEditionView
+          locale={locale}
           key={edition.editionId}
           edition={edition}
           initialCompleted={readingEdition?.completedUnits}
