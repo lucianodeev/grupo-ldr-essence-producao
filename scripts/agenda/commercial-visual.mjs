@@ -112,6 +112,23 @@ try {
       await page.waitForURL(/empresas\/proposta/);
       assert.equal(await page.locator('select[name="solution"]').inputValue(),'Recrutamento e seleção');
     }
+    const localizedChecklists = {
+      en: ['Download the free checklist (.txt)', 'First 30 days'],
+      fr: ['Télécharger la liste gratuite (.txt)', 'Les 30 premiers jours'],
+      es: ['Descargar la lista gratuita (.txt)', 'Primeros 30 días'],
+    };
+    for (const [locale, [label, period]] of Object.entries(localizedChecklists)) {
+      await page.goto(`${origin}/empresas/integracao-colaboradores`);
+      await page.locator('header select').selectOption(locale);
+      const downloaded = page.waitForEvent('download');
+      await page.getByRole('link',{name:label,exact:true}).click();
+      const checklist = await downloaded;
+      const contents = await fs.readFile(await checklist.path(),'utf8');
+      assert.equal(checklist.suggestedFilename(),`LDR-onboarding-checklist-${locale}.txt`);
+      assert.equal((contents.match(/^\d+\. \[ \]/gm)||[]).length,12);
+      assert.ok(contents.includes(period));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`localized onboarding overflow ${width}px ${locale}`);
+    }
     assert.deepEqual(errors,[],`uncaught browser errors ${width}px`);
     console.log(`PASS ${width}px: homepage, selected free proposal, Academy and private login redirect; no browser errors`);
     await page.close();

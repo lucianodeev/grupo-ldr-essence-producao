@@ -7,7 +7,7 @@
 | Página inicial | Navegação por objetivo, novo destaque visual e acesso direto ao catálogo, à carreira e às empresas | Percurso público nas quatro línguas e em 390 e 1280 px |
 | Academy e biblioteca | Identidade compartilhada dos cartões, pesquisa identificada, filtros com estado acessível e mensagem de busca vazia | Catálogo público e testes de regressão da biblioteca |
 | Psicanálise | Ação direta de matrícula gratuita com preço opcional do certificado separado | Página pública e retorno ao login no ambiente de teste |
-| Central Empresas | Início, serviços, Academy empresarial e LDR ONE nos quatro idiomas | Navegação até a proposta com seleção do serviço e verificação em 390 e 1280 px |
+| Central Empresas | Início, serviços, Academy empresarial, LDR ONE e integração de colaboradores nos quatro idiomas, incluindo o checklist editável | Navegação até a proposta com seleção do serviço e verificação em 390 e 1280 px |
 | Carreira, Feira 360 e mapa | Base visual alinhada e caminhos existentes preservados | Carregamento e adaptação ao celular e ao desktop |
 | Minha Área | Estilos compartilhados, menu acessível e continuidade de estudo em destaque | Login preserva a página de cursos, formações e perfil profissional |
 | Rede de Profissionais | Mensagem localizada quando o diretório está indisponível | A página permanece acessível mesmo sem conexão aos dados |
