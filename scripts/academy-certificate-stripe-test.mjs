@@ -115,7 +115,15 @@ if (process.argv.includes("--pay-one")) {
     }
     await fillVisible('#billingName, input[autocomplete="cc-name"], input[name="billingName"], input[placeholder*="name on card" i]', "LDR Certificate Test");
     await fillVisible('#billingPostalCode, input[autocomplete="postal-code"], input[name="billingPostalCode"], input[placeholder*="ZIP" i]', "10001");
-    await fillVisible('input[type="tel"], input[autocomplete="tel"]', "2025550143");
+    for (const frame of page.frames()) {
+      const save = frame.getByRole("checkbox", { name: /save my information|save.*faster|remember.*details/i }).first();
+      if (await save.isVisible() && await save.isChecked()) await save.uncheck();
+      const phoneCountry = frame.locator('select[name*="phone" i], select[id*="phone" i]').first();
+      if (await phoneCountry.isVisible() && await phoneCountry.locator('option[value="US"]').count()) {
+        await phoneCountry.selectOption("US");
+      }
+    }
+    await fillVisible('input[type="tel"], input[autocomplete="tel"], input[name*="phone" i], input[id*="phone" i]', "+12025550143");
     const frames = page.frames();
     const actions = await Promise.all(frames.map(async frame => {
       const explicit = frame.locator('button.SubmitButton, [data-testid="hosted-payment-submit-button"]').first();
