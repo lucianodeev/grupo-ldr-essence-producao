@@ -129,6 +129,19 @@ try {
       assert.ok(contents.includes(period));
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`localized onboarding overflow ${width}px ${locale}`);
     }
+    const humanRoomHeadings = {
+      pt: 'Conversas em torno de uma pergunta',
+      en: 'Conversations around a question',
+      fr: 'Des conversations autour d’une question',
+      es: 'Conversaciones en torno a una pregunta',
+    };
+    for (const [locale, title] of Object.entries(humanRoomHeadings)) {
+      await page.goto(`${origin}/human-room`);
+      await page.locator('header select').selectOption(locale);
+      await page.getByRole('heading',{name:title,exact:true}).waitFor();
+      assert.equal(await page.locator('header a[href="/human-room/perfil"]').count(),1);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`Human Room overflow ${width}px ${locale}`);
+    }
     assert.deepEqual(errors,[],`uncaught browser errors ${width}px`);
     console.log(`PASS ${width}px: homepage, selected free proposal, Academy and private login redirect; no browser errors`);
     await page.close();

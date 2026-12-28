@@ -11,6 +11,7 @@
 | Carreira, Feira 360 e mapa | Base visual alinhada e caminhos existentes preservados | Carregamento e adaptação ao celular e ao desktop |
 | Minha Área | Estilos compartilhados, menu acessível e continuidade de estudo em destaque | Login preserva a página de cursos, formações e perfil profissional |
 | Rede de Profissionais | Mensagem localizada quando o diretório está indisponível | A página permanece acessível mesmo sem conexão aos dados |
+| Human Room | Entrada com navegação nos quatro idiomas, link de perfil e estado de indisponibilidade das salas | Verificação da página de entrada no celular e no desktop |
 | Demais cursos, módulos e painéis | Recebem os estilos semânticos compartilhados onde já usam os tokens do tema | A revisão individual e as traduções restantes seguem pendentes |
 
 Os valores, regras de elegibilidade, checkouts, dados e rotas existentes são preservados. Os testes usam dados sintéticos e o ambiente de teste. A integração em produção depende da aprovação do PR.

@@ -1,13 +1,151 @@
-import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
-import { useEffect,useState } from "react";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { humanRoomClient } from "@/lib/human-room-browser";
+import { LanguageSelect, useI18n } from "@/lib/i18n";
 
-export const Route=createFileRoute("/human-room")({component:Page,head:()=>({meta:[{title:"Human Room | Ecossistema LDR"},{name:"description",content:"6 perspectivas, 1 pergunta e humanos reais. Human Room dentro do Ecossistema LDR."}],links:[{rel:"canonical",href:"https://ldrrhestrategia.com/human-room"}]})});
-type Room={slug:string;status:string;title:string;objective:string;is_demo:boolean};
-function Page(){const pathname=useRouterState({select:s=>s.location.pathname});return pathname==="/human-room"||pathname==="/human-room/"?<Home/>:<Outlet/>}function Home(){const[rooms,setRooms]=useState<Room[]>([]);useEffect(()=>{humanRoomClient().rpc("list_public_human_rooms").limit(6).then(({data}:any)=>setRooms(data||[]))},[]);
-return <main className="min-h-screen bg-[#f7f5ef] text-[#121826]"><div className="mx-auto max-w-6xl px-5 py-6">
-<nav className="flex flex-wrap items-center justify-between gap-4"><a href="/ecossistema" className="font-black tracking-wider">HUMAN ROOM <span className="text-[#315b4c]">· LDR</span></a><div className="flex gap-4 text-sm font-bold"><a href="/human-room/salas">SALAS</a><a href="/human-room/minhas-salas">MINHAS SALAS</a><a href="/human-room/seguranca">SEGURANÇA</a></div></nav>
-<section className="max-w-4xl py-24"><p className="font-bold text-[#315b4c]">6 perspectivas · 1 pergunta · humanos reais</p><h1 className="mt-5 font-serif text-5xl font-black leading-none md:text-7xl">A sala anti-feed para perguntas que importam.</h1><p className="mt-6 max-w-3xl text-xl leading-8 text-slate-600">Human Room reúne pessoas selecionadas em torno de uma pergunta, registra como elas pensam e transforma a conversa em um Human Brief.</p><div className="mt-8 flex flex-wrap gap-3"><a className="rounded-full bg-[#121826] px-6 py-4 font-black text-white" href="/human-room/criar">CRIAR UMA HUMAN ROOM</a><a className="rounded-full border border-[#121826] px-6 py-4 font-black" href="/human-room/salas">EXPLORAR SALAS ABERTAS</a></div></section>
-<section><p className="font-bold text-[#315b4c]">COMO FUNCIONA</p><h2 className="mt-2 font-serif text-4xl font-bold">Da pergunta ao Human Brief.</h2><div className="mt-8 grid gap-4 md:grid-cols-3">{[["Criar uma sala","Comece com uma pergunta real que merece mais do que uma resposta rápida."],["Selecionar perspectivas","As pessoas se candidatam pelas ideias primeiro. O anfitrião escolhe a combinação de perspectivas."],["Conversar e sintetizar","Participantes confirmam, conversam, deixam feedback e o anfitrião publica um Human Brief."]].map(([t,d],i)=><article className="rounded-3xl border bg-white p-6" key={t}><p className="text-xs font-black text-[#315b4c]">ETAPA {i+1}</p><h3 className="mt-3 text-xl font-black">{t}</h3><p className="mt-2 text-slate-600">{d}</p></article>)}</div></section>
-<section className="my-12 rounded-3xl border bg-white p-7"><p className="text-xs font-black text-[#315b4c]">SALAS ATIVAS</p>{rooms.length?rooms.map(r=><a key={r.slug} href={"/human-room/salas/"+r.slug} className="mt-4 block rounded-2xl border p-5"><span className="text-xs font-bold text-[#315b4c]">{r.is_demo?"EDITORIAL · ":""}{r.objective?.toUpperCase()}</span><strong className="mt-1 block text-xl">{r.title}</strong></a>):<p className="mt-3 text-slate-600">Nenhuma sala pública aberta neste momento.</p>}</section>
-</div></main>}
+export const Route = createFileRoute("/human-room")({
+  component: Page,
+  head: () => ({
+    meta: [
+      { title: "Human Room | Ecossistema LDR" },
+      { name: "description", content: "Human Room reúne pessoas em torno de uma pergunta e registra os pontos principais da conversa." },
+    ],
+    links: [{ rel: "canonical", href: "https://ldrecossistema.online/human-room" }],
+  }),
+});
+
+type Room = { slug: string; title: string; objective: string; is_demo: boolean };
+
+const COPY = {
+  pt: {
+    rooms: "Salas", profile: "Meu perfil", safety: "Segurança",
+    title: "Conversas em torno de uma pergunta",
+    intro: "O Human Room reúne pessoas com perspectivas diferentes para conversar. O anfitrião pode reunir os pontos principais em um Human Brief.",
+    create: "Criar uma sala", explore: "Explorar salas abertas", process: "Como funciona",
+    steps: [
+      ["Defina a pergunta", "Comece com uma pergunta que merece uma conversa."],
+      ["Reúna perspectivas", "As pessoas se candidatam com suas ideias. O anfitrião escolhe os participantes."],
+      ["Converse e registre", "Os participantes conversam e deixam feedback. O anfitrião pode publicar um resumo."],
+    ],
+    active: "Salas ativas", editorial: "Editorial", loading: "Carregando salas…",
+    empty: "Nenhuma sala pública aberta neste momento.", failed: "Não foi possível carregar as salas. Tente novamente em alguns instantes.",
+  },
+  en: {
+    rooms: "Rooms", profile: "My profile", safety: "Safety",
+    title: "Conversations around a question",
+    intro: "Human Room brings people with different perspectives together. The host can collect key points from the conversation in a Human Brief.",
+    create: "Create a room", explore: "Explore open rooms", process: "How it works",
+    steps: [
+      ["Choose a question", "Start with a question that deserves a conversation."],
+      ["Bring perspectives together", "People apply with their ideas. The host selects the participants."],
+      ["Discuss and document", "Participants talk and share feedback. The host can publish a summary."],
+    ],
+    active: "Active rooms", editorial: "Editorial", loading: "Loading rooms…",
+    empty: "There are no open public rooms right now.", failed: "Rooms couldn’t load. Please try again in a moment.",
+  },
+  fr: {
+    rooms: "Salons", profile: "Mon profil", safety: "Sécurité",
+    title: "Des conversations autour d’une question",
+    intro: "Human Room réunit des personnes aux points de vue différents. L’hôte peut consigner les principaux éléments de la discussion dans un Human Brief.",
+    create: "Créer un salon", explore: "Découvrir les salons ouverts", process: "Comment ça marche",
+    steps: [
+      ["Choisir une question", "Partez d’une question qui mérite une conversation."],
+      ["Réunir les points de vue", "Les personnes proposent leurs idées. L’hôte choisit les participants."],
+      ["Échanger et garder une trace", "Les participants discutent et donnent leur avis. L’hôte peut publier une synthèse."],
+    ],
+    active: "Salons actifs", editorial: "Éditorial", loading: "Chargement des salons…",
+    empty: "Aucun salon public n’est ouvert pour le moment.", failed: "Les salons n’ont pas pu être chargés. Veuillez réessayer dans quelques instants.",
+  },
+  es: {
+    rooms: "Salas", profile: "Mi perfil", safety: "Seguridad",
+    title: "Conversaciones en torno a una pregunta",
+    intro: "Human Room reúne a personas con perspectivas diferentes. El anfitrión puede recoger los puntos principales de la conversación en un Human Brief.",
+    create: "Crear una sala", explore: "Explorar salas abiertas", process: "Cómo funciona",
+    steps: [
+      ["Elige una pregunta", "Empieza con una pregunta que merezca una conversación."],
+      ["Reúne perspectivas", "Las personas se postulan con sus ideas. El anfitrión elige a los participantes."],
+      ["Conversa y documenta", "Los participantes conversan y comparten comentarios. El anfitrión puede publicar un resumen."],
+    ],
+    active: "Salas activas", editorial: "Editorial", loading: "Cargando salas…",
+    empty: "No hay salas públicas abiertas en este momento.", failed: "No se pudieron cargar las salas. Inténtalo de nuevo en unos instantes.",
+  },
+} as const;
+
+function Page() {
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  return pathname === "/human-room" || pathname === "/human-room/" ? <Home /> : <Outlet />;
+}
+
+function Home() {
+  const { locale } = useI18n();
+  const t = COPY[locale];
+  const [rooms, setRooms] = useState<Room[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function loadRooms() {
+      try {
+        const { data, error } = await humanRoomClient().rpc("list_public_human_rooms").limit(6);
+        if (error) throw error;
+        if (active) setRooms(data ?? []);
+      } catch {
+        if (active) setFailed(true);
+      }
+    }
+    void loadRooms();
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      <header className="border-b bg-card">
+        <nav className="ldr-home-wrap ldr-home-nav" aria-label="Human Room">
+          <Link to="/ecossistema" className="mr-auto inline-flex min-h-11 items-center gap-2 font-bold">Human Room <span className="text-primary">· LDR</span></Link>
+          <Link to="/human-room/salas" className="inline-flex min-h-11 items-center font-semibold">{t.rooms}</Link>
+          <Link to="/human-room/perfil" className="inline-flex min-h-11 items-center font-semibold">{t.profile}</Link>
+          <Link to="/human-room/seguranca" className="inline-flex min-h-11 items-center font-semibold">{t.safety}</Link>
+          <LanguageSelect className="ldr-home-controls" />
+        </nav>
+      </header>
+      <div className="ldr-home-wrap py-10 sm:py-16">
+        <section className="rounded-2xl bg-accent p-6 sm:p-12">
+          <h1 className="max-w-3xl font-serif text-4xl font-bold leading-tight sm:text-6xl">{t.title}</h1>
+          <p className="mt-4 max-w-2xl text-lg leading-7 text-muted-foreground">{t.intro}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/human-room/criar" className="ldr-home-button ldr-home-button-primary">{t.create}</Link>
+            <Link to="/human-room/salas" className="ldr-home-button">{t.explore}</Link>
+          </div>
+        </section>
+        <section className="mt-10">
+          <h2 className="font-serif text-3xl font-bold">{t.process}</h2>
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
+            {t.steps.map(([title, description]) => (
+              <article key={title} className="rounded-2xl border bg-card p-5">
+                <h3 className="text-lg font-bold">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="mt-10">
+          <h2 className="font-serif text-3xl font-bold">{t.active}</h2>
+          {rooms?.length ? (
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {rooms.map(room => (
+                <li key={room.slug}>
+                  <Link to="/human-room/salas/$slug" params={{ slug: room.slug }} className="block h-full rounded-2xl border bg-card p-5">
+                    <span className="text-sm font-bold text-primary">{room.is_demo ? `${t.editorial} · ` : ""}{room.objective}</span>
+                    <strong className="mt-1 block text-lg">{room.title}</strong>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p role="status" className="mt-3 text-muted-foreground">{failed ? t.failed : rooms ? t.empty : t.loading}</p>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
