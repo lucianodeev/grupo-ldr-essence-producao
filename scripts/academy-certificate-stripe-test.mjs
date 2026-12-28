@@ -101,8 +101,12 @@ if (process.argv.includes("--pay-one")) {
     await cardFrame.locator('#cardCvc, input[autocomplete="cc-csc"], input[name="cardCvc"]').first().fill("123");
     async function fillVisible(selector, value) {
       for (const frame of page.frames()) {
-        for (const field of await frame.locator(selector).all()) {
-          if (await field.isVisible() && await field.isEditable()) await field.fill(value);
+        try {
+          for (const field of await frame.locator(selector).all()) {
+            if (await field.isVisible() && await field.isEditable()) await field.fill(value, { timeout: 3000 });
+          }
+        } catch (error) {
+          if (!frame.isDetached()) throw error;
         }
       }
     }
@@ -140,7 +144,7 @@ if (process.argv.includes("--pay-one")) {
       paid = await stripeSession(session.id);
     }
     if (paid.payment_status !== "paid") {
-      const alerts = await Promise.all(page.frames().map(frame => frame.getByRole("alert").allTextContents()));
+      const alerts = await Promise.all(page.frames().map(frame => frame.getByRole("alert").allTextContents().catch(() => [])));
       console.log(JSON.stringify({ checkoutStatus: paid.status, paymentStatus: paid.payment_status, alerts: alerts.flat() }));
     }
     assert.equal(paid.livemode, false);
