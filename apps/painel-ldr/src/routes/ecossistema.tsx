@@ -315,8 +315,8 @@ function EcosystemMap() {
   const central=CENTRAL_ACCESS_COPY[locale]??CENTRAL_ACCESS_COPY.pt;
   const partnership=PARTNERSHIP_COPY[locale]??PARTNERSHIP_COPY.pt;
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#f8f1e7] text-[#25170f] [overflow-wrap:anywhere]">
-      <div className="fixed inset-x-0 top-0 z-[100] w-full border-y border-[#d6ad63]/30 bg-[#071426] text-white shadow-md" aria-label={copy.tickerLabel}>
+    <main className="min-h-screen overflow-x-hidden bg-background text-foreground [overflow-wrap:anywhere]">
+      <div className="w-full border-y border-[#d6ad63]/30 bg-[#071426] text-white shadow-md" aria-label={copy.tickerLabel}>
         <div className="mx-auto flex max-w-6xl items-center overflow-hidden px-5 py-2">
           <span className="mr-4 shrink-0 rounded bg-[#d6ad63] px-2 py-1 text-[10px] font-black tracking-[.16em] text-[#25170f]">{copy.tickerLabel}</span>
           <div className="min-w-0 flex-1 overflow-hidden whitespace-nowrap">
@@ -327,18 +327,17 @@ function EcosystemMap() {
         </div>
         <style>{`@keyframes ldrTicker{from{transform:translateX(100%)}to{transform:translateX(-100%)}}`}</style>
       </div>
-      <section className="mx-auto w-full max-w-6xl px-4 pb-12 pt-24 sm:px-5 sm:pb-16 sm:pt-24">
+      <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-5 sm:py-12">
         <div className="mb-4 ml-auto w-36"><LanguageSelect /></div>
-        <div className="mb-7 rounded-xl border border-[#d6ad63] bg-[#071426] p-1.5 text-center shadow-2xl sm:p-2.5">
-          <div className="rounded-lg border border-[#d6ad63]/55 bg-[linear-gradient(145deg,#1c3657,#071426_70%)] px-3 py-9 sm:px-8 sm:py-14">
-            <p className="mb-4 text-xs font-bold tracking-[.28em] text-[#f5e6cc]">LDR</p>
-            <h1 className="font-serif text-[clamp(1.6rem,7.4vw,6.5rem)] leading-none font-bold tracking-tight text-[#efd293]! uppercase">
-              <span className="block">Ecossistema</span>{" "}
-              <span className="block">Internacional</span>
-            </h1>
-            <Link to="/feira360" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-[#efd293] px-6 py-3 text-sm font-black text-[#071426] hover:bg-[#fff0cc] sm:text-base">
-              {({ pt: "Entrar na FEIRA 360", en: "Explore FEIRA 360", fr: "Entrer dans FEIRA 360", es: "Entrar en FEIRA 360" } as const)[locale]}
+        <div className="mb-7 rounded-2xl border bg-accent px-5 py-10 sm:p-12">
+          <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
+            {{pt:"Ecossistema LDR", en:"LDR Ecosystem", fr:"Écosystème LDR", es:"Ecosistema LDR"}[locale]}
+          </h1>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link to="/feira360" className="ldr-home-button ldr-home-button-primary">
+              {{pt:"Explorar a Feira 360",en:"Explore Feira 360",fr:"Découvrir Feira 360",es:"Explorar Feira 360"}[locale]}
             </Link>
+            <a href="/#cursos" className="ldr-home-button">Academy</a>
           </div>
         </div>
         <EcosystemJourneyLinks locale={locale} />

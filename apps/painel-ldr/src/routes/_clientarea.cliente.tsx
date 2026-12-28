@@ -101,13 +101,13 @@ function ClientShell() {
   const showLibraryActions = academyHost && location.pathname.replace(/\/+$/, "") === "/cliente/biblioteca";
 
   return (
-    <div className="min-h-screen lg:flex" style={{ background: "var(--cream)" }}>
+    <div className="ldr-client-shell min-h-screen lg:flex" style={{ background: "var(--cream)" }}>
       {!academicNetwork && <aside className="no-print sticky top-0 z-40 text-primary-foreground lg:h-screen lg:w-72 lg:shrink-0" style={{ background: "linear-gradient(160deg, var(--wine-deep), var(--wine))" }}>
         <div className="flex items-center justify-between gap-3 px-4 py-4 lg:block">
           <div><p className="font-serif text-lg leading-tight">{academyHost ? "LDR Essence Academy" : "Grupo LDR Essence"}</p><p className="text-xs opacity-80">{servicePortal ? c.serviceArea : c.area}</p></div>
-          <button type="button" className="rounded-lg border border-white/30 p-2 lg:hidden" onClick={() => setMenuOpen(v => !v)} aria-label={c.openMenu}>{menuOpen ? <X className="h-5 w-5"/> : <Menu className="h-5 w-5"/>}</button>
+          <button type="button" className="rounded-lg border border-white/30 p-2 lg:hidden" onClick={() => setMenuOpen(v => !v)} aria-expanded={menuOpen} aria-controls="ldr-client-navigation" aria-label={c.openMenu}>{menuOpen ? <X className="h-5 w-5"/> : <Menu className="h-5 w-5"/>}</button>
         </div>
-        <nav className={`${menuOpen ? "block" : "hidden"} px-3 pb-4 lg:block`} aria-label={c.navLabel}>
+        <nav id="ldr-client-navigation" className={`${menuOpen ? "block" : "hidden"} px-3 pb-4 lg:block`} aria-label={c.navLabel}>
           <ul className="space-y-1">
             {NAV.map((item) => {
               const Icon = item.icon;
@@ -131,7 +131,7 @@ function ClientShell() {
           {academicNetwork&&<div className="flex items-center justify-end gap-3 px-3 pt-2"><LanguageSelect/><button type="button" onClick={handleSignOut} className="min-h-10 rounded-xl border px-3 text-xs font-bold">{c.signout}</button></div>}
           {showLibraryActions ? <AcademyGiveawayBanner compact /> : null}
           {showLibraryActions ? <div className="mb-6 grid gap-3 lg:grid-cols-3">
-            <section className="rounded-[24px] border border-[#d6ad63]/50 bg-[#071426] p-5 text-white shadow-sm">
+            <section className="rounded-[24px] border border-[#d6ad63]/50 bg-primary p-5 text-primary-foreground shadow-sm">
               <p className="text-xs font-black uppercase tracking-[.18em] text-[#d6ad63]">LDR CREATORS</p><h2 className="mt-1 font-serif text-2xl">{c.creatorTitle}</h2><p className="mt-2 text-sm leading-6 text-white/75">{c.creatorText}</p>
               <Link to="/cliente/publicar" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#d6ad63] px-5 py-3 text-sm font-black text-[#071426]">{c.creatorButton}</Link>
             </section>
@@ -139,7 +139,7 @@ function ClientShell() {
               <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">MINHA BIBLIOTECA</p><h2 className="mt-1 font-serif text-2xl text-[#071426]">{c.personalTitle}</h2><p className="mt-2 text-sm leading-6 text-slate-600">{c.personalText}</p>
               <Link to="/cliente/minha-biblioteca-pessoal" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-700 px-5 py-3 text-sm font-black text-white">{c.personalButton}</Link>
             </section>
-            <section className="rounded-[24px] border border-violet-200 bg-violet-50 p-5 shadow-sm">
+            <section className="rounded-2xl border bg-accent p-5 shadow-sm">
               <p className="text-xs font-black uppercase tracking-[.18em] text-violet-700">{locale==="pt"?"REDE ACADÊMICA":locale==="en"?"ACADEMIC NETWORK":locale==="fr"?"RÉSEAU ACADÉMIQUE":"RED ACADÉMICA"}</p><h2 className="mt-1 font-serif text-2xl text-[#071426]">{c.academicTitle}</h2><p className="mt-2 text-sm leading-6 text-slate-600">{c.academicText}</p>
               <Link to="/cliente/rede-academica" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-700 px-5 py-3 text-sm font-black text-white transition hover:bg-violet-800">{c.academicButton}</Link>
             </section>

@@ -24,6 +24,16 @@ try {
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(origin,{waitUntil:'networkidle'});
     await page.getByRole('heading',{name:'Consultoria, tecnologia e pessoas para desenvolver o seu negócio.',exact:true}).waitFor();
+    const freeCourses = page.getByRole('link', {name:'Explorar cursos gratuitos',exact:true});
+    await freeCourses.click();
+    assert.equal(new URL(page.url()).hash,'#cursos');
+    const catalogue = page.locator('#cursos');
+    const search = catalogue.getByRole('searchbox',{name:'Buscar curso ou formação…',exact:true});
+    await search.fill('zzsyntheticnomatchzz');
+    await catalogue.getByRole('status').getByText('Nenhum resultado.',{exact:false}).waitFor();
+    await search.fill('');
+    assert.equal(await catalogue.locator('[data-academy-key]').count(),91);
+    await page.goto(origin,{waitUntil:'networkidle'});
     assert.equal(new URL(page.url()).pathname,'/');
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
     assert.equal(overflow,false,`homepage horizontal overflow ${width}px`);

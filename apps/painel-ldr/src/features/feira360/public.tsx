@@ -1,3 +1,4 @@
+import { LanguageSelect, useI18n } from "@/lib/i18n";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -17,20 +18,28 @@ export const field =
 export const card = "rounded-2xl border border-[#ded5c4] bg-white p-5 shadow-sm";
 
 export function FeiraPage({ children, source = "" }: { children: ReactNode; source?: string }) {
+  const { locale } = useI18n();
+  const t = {
+    pt: ["Ecossistema LDR","Painel do parceiro"],
+    en: ["LDR Ecosystem","Partner dashboard"],
+    fr: ["Écosystème LDR","Espace partenaire"],
+    es: ["Ecosistema LDR","Panel de socios"],
+  }[locale];
   return (
-    <main className="min-h-screen bg-[#f8f4ed] text-[#18263b]">
-      <nav aria-label="FEIRA 360" className="border-b border-white/15 bg-[#10223b] text-white">
+    <main className="min-h-screen bg-background text-foreground">
+      <nav aria-label="FEIRA 360" className="border-b bg-card text-foreground">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
           <Link
             to="/feira360"
             search={source ? { ref: source } : {}}
-            className="font-serif text-xl font-bold tracking-wide"
+            className="text-xl font-extrabold tracking-tight"
           >
-            FEIRA <span className="text-[#edc474]">360</span>
+            FEIRA <span className="text-primary">360</span>
           </Link>
           <div className="flex flex-wrap gap-4 text-sm font-semibold">
-            <Link to="/">Ecossistema LDR</Link>
-            <Link to="/feira360/parceiro">Painel do Parceiro</Link>
+            <Link to="/">{t[0]}</Link>
+            <Link to="/feira360/parceiro">{t[1]}</Link>
+            <LanguageSelect className="ldr-home-controls" />
           </div>
         </div>
       </nav>
@@ -140,9 +149,9 @@ export function Marketplace({ source }: { source: string }) {
   }
   return (
     <FeiraPage source={source ?? ""}>
-      <section className="bg-[radial-gradient(ellipse_at_top_right,#304664,#11223a_65%)] px-4 py-10 text-white sm:px-6 md:py-16">
-        <div className="mx-auto max-w-6xl text-center">
-          <h1 className="font-serif text-4xl font-bold text-white! sm:text-6xl">FEIRA 360</h1>
+      <section className="bg-primary px-4 py-10 text-primary-foreground sm:px-6 md:py-16">
+        <div className="ldr-home-wrap">
+          <h1 className="text-4xl font-extrabold tracking-tight text-primary-foreground! sm:text-6xl">FEIRA 360</h1>
           <p className="mt-5 text-base text-white/90 sm:text-lg">
             Explore os serviços, livros e formações do LDR. Também pode cadastrar o seu negócio como
             parceiro.

@@ -188,6 +188,7 @@ test('failed login presents an accessible retry message instead of a silent loop
 test('client-side entry preserves the destination route before the browser URL changes', async () => {
   const route = load('routes/_clientarea.tsx', {
     '@tanstack/react-router': { createFileRoute: () => options => options, redirect: options => options },
+    '@/lib/i18n': { useI18n: () => ({ locale: 'pt' }) },
     '@/components/academy-accessibility-controls': {},
     '@/components/free-content-ads': {},
     '@/components/legacy-training-project-panel': {},

@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { BookOpen, Brain, CheckCircle2, GraduationCap, MessageCircle, ShieldCheck, Sparkles, UsersRound, Video } from "lucide-react";
 import { LanguageSelect } from "@/lib/i18n";
@@ -24,15 +25,23 @@ const modules=[
 
 const SUPPORT="/falar-com-ecossistema";
 
-function PriceBlock({compact=false}:{compact?:boolean}){
- return <div className={compact?"":"rounded-3xl border border-white/15 bg-white/10 p-5 sm:p-6"}>
-  <p className="text-xs font-black uppercase tracking-[.16em] text-[#efd58d]">Formação gratuita</p>
-  <div className="mt-4 grid gap-2">
-   <strong className="block text-3xl leading-tight text-white sm:text-4xl">Gratuito</strong>
-  </div>
-  <p className="mt-3 text-xs leading-5 text-white/70">Estude gratuitamente. Após cumprir os requisitos, você pode emitir o certificado digital por R$ 39,90 ou € 9,90.</p>
-  <div className="mt-5 grid gap-2"><Link to="/cliente/biblioteca" search={{product:"psychoanalysis"} as any} className="relative z-10 inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl bg-[#d6b86d] px-5 py-3 text-center text-sm font-black leading-snug text-[#32155c] transition hover:brightness-105">PAGAMENTO ÚNICO PELO STRIPE</Link><a href={SUPPORT} target="_blank" rel="noopener noreferrer" className="relative z-10 inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border border-white/25 px-4 py-3 text-center text-xs font-bold leading-snug text-white">Outras formas de pagamento: entre em contato conosco</a></div>
- </div>
+const courseAccessCopy = {
+ pt: { free: "Curso gratuito", certificate: "Após cumprir os requisitos, você pode emitir o certificado digital opcional por R$ 39,90 ou € 9,90.", start: "Começar curso grátis" },
+ en: { free: "Free course", certificate: "Once you meet the requirements, you can get the optional digital certificate for R$39.90 or €9.90.", start: "Start the free course" },
+ fr: { free: "Cours gratuit", certificate: "Une fois les conditions remplies, vous pouvez obtenir le certificat numérique facultatif pour 39,90 R$ ou 9,90 €.", start: "Commencer le cours gratuitement" },
+ es: { free: "Curso gratuito", certificate: "Tras cumplir los requisitos, puedes obtener el certificado digital opcional por R$ 39,90 o € 9,90.", start: "Empezar el curso gratis" },
+} as const;
+
+function PriceBlock({ compact = false }: { compact?: boolean }) {
+ const { locale } = useI18n();
+ const t = courseAccessCopy[locale];
+ return <div className={compact ? "" : "rounded-2xl border border-white/25 bg-white/10 p-5 sm:p-6"}>
+   <h2 className="text-2xl font-extrabold text-white!">{t.free}</h2>
+   <p className="mt-3 text-sm leading-6 text-white/85">{t.certificate}</p>
+   <Link to="/cliente/treinamentos/psicanalise" className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-white px-5 py-3 font-bold text-primary">
+    {t.start}
+   </Link>
+ </div>;
 }
 
 export function PsychoanalysisTrainingPage(){
