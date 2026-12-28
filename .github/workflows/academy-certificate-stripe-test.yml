@@ -14,7 +14,7 @@ permissions:
   contents: read
 jobs:
   certificate-checkout:
-    if: github.repository == 'lucianodeev/grupo-ldr-essence-producao' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/academy-gratuita-rh-i18n') || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'academy-gratuita-rh-i18n'))
+    if: github.repository == 'lucianodeev/grupo-ldr-essence-producao' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/academy-gratuita-rh-i18n') || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'academy-gratuita-rh-i18n' || github.head_ref == 'redesign-experiencia-ldr')))
     runs-on: ubuntu-latest
     environment: ldr-one-sandbox
     timeout-minutes: 12
