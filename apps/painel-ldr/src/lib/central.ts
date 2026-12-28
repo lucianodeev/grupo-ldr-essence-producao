@@ -36,7 +36,7 @@ export const PAYMENT_STATUSES: { value: PaymentStatus; label: string; tone: Tone
   { value: "falhou", label: "Falhou", tone: "danger" },
 ];
 
-const orderStatusCopy: Record<"pt" | "en" | "fr" | "es", Record<OrderStatus | PaymentStatus, string>> = {
+const orderStatusCopy: Record<"pt" | "en" | "fr" | "es", Record<string, string>> = {
   "pt": {
     "novo": "Novo",
     "em_analise": "Em análise",
@@ -95,8 +95,9 @@ const orderStatusCopy: Record<"pt" | "en" | "fr" | "es", Record<OrderStatus | Pa
   }
 };
 
-export function orderStatusLabel(value: OrderStatus | PaymentStatus, locale: keyof typeof orderStatusCopy) {
-  return orderStatusCopy[locale][value] ?? value;
+export function orderStatusLabel(value: string, locale: keyof typeof orderStatusCopy) {
+  const labels = orderStatusCopy[locale];
+  return Object.prototype.hasOwnProperty.call(labels, value) ? labels[value]! : value;
 }
 
 export const PRIORITIES: { value: PriorityLevel; label: string; tone: Tone }[] = [
