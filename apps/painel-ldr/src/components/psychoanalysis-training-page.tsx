@@ -30,7 +30,7 @@ function PriceBlock({compact=false}:{compact?:boolean}){
   <div className="mt-4 grid gap-2">
    <strong className="block text-3xl leading-tight text-white sm:text-4xl">Gratuito</strong>
   </div>
-  <p className="mt-3 text-xs leading-5 text-white/70">Entre em sua conta para começar a estudar.</p>
+  <p className="mt-3 text-xs leading-5 text-white/70">Estude gratuitamente. Após cumprir os requisitos, você pode emitir o certificado digital por R$ 39,90 ou € 9,90.</p>
   <div className="mt-5 grid gap-2"><Link to="/cliente/biblioteca" search={{product:"psychoanalysis"} as any} className="relative z-10 inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl bg-[#d6b86d] px-5 py-3 text-center text-sm font-black leading-snug text-[#32155c] transition hover:brightness-105">PAGAMENTO ÚNICO PELO STRIPE</Link><a href={SUPPORT} target="_blank" rel="noopener noreferrer" className="relative z-10 inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border border-white/25 px-4 py-3 text-center text-xs font-bold leading-snug text-white">Outras formas de pagamento: entre em contato conosco</a></div>
  </div>
 }

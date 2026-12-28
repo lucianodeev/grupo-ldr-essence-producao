@@ -2,13 +2,14 @@
 // This function never confirms payment or issues credits.
 type Order = { id: string; title: string; amount_cents: number; currency: string; contact_email: string | null };
 export async function hostedServiceCheckout(order: Order, metadata: Record<string, string>, expires: number,
-  deps: { env: Record<string, string | undefined>; request?: typeof fetch }) {
+  deps: { env: Record<string, string | undefined>; request?: typeof fetch; returnPath?: string }) {
   const key = deps.env["STRIPE_SECRET_KEY"] ?? "";
   if (!/^(?:[sr]k_(?:live|test)|rkcs_test)_[A-Za-z0-9]+$/.test(key)) throw Error("Pagamento temporariamente indisponível.");
   const origin = "https://ldrecossistema.online";
+  const returnPath = deps.returnPath ?? `/cliente/pedido/${order.id}`;
   const params = new URLSearchParams({ mode: "payment", client_reference_id: order.id,
-    success_url: `${origin}/cliente/pedido/${order.id}?payment=processing`,
-    cancel_url: `${origin}/cliente/pedido/${order.id}?payment=cancel`, expires_at: String(expires),
+    success_url: `${origin}${returnPath}?payment=processing`,
+    cancel_url: `${origin}${returnPath}?payment=cancel`, expires_at: String(expires),
     "line_items[0][price_data][currency]": order.currency.toLowerCase(),
     "line_items[0][price_data][unit_amount]": String(order.amount_cents),
     "line_items[0][price_data][product_data][name]": order.title, "line_items[0][quantity]": "1" });
