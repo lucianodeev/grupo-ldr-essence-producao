@@ -88,6 +88,30 @@ try {
     await page.goto(`${origin}/cliente/propostas`,{waitUntil:'networkidle'});
     assert.equal(new URL(page.url()).pathname,'/cliente/login');
     assert.equal(new URL(page.url()).searchParams.get('next'),'/cliente/propostas');
+    await page.goto(`${origin}/profissionais`);
+    await page.getByText('Não foi possível carregar o diretório.', {exact:false}).waitFor();
+    await page.goto(`${origin}/carreira/profissional`);
+    await page.getByRole('link',{name:'Entre na sua conta para acessar seu perfil profissional.'}).click();
+    await page.waitForURL(/cliente\/login/);
+    assert.equal(new URL(page.url()).searchParams.get('next'),'/carreira/profissional');
+    const course = '/cliente/cursos/assinatura/auxiliar-de-escritorio';
+    await page.goto(origin+course);
+    await page.waitForURL(/cliente\/login/);
+    assert.equal(new URL(page.url()).searchParams.get('next'),course);
+    const serviceLabels = {
+      pt: 'Recrutamento e seleção',
+      en: 'Recruitment and selection',
+      fr: 'Recrutement et sélection',
+      es: 'Reclutamiento y selección',
+    };
+    for (const [locale, label] of Object.entries(serviceLabels)) {
+      await page.goto(`${origin}/empresas/servicos`);
+      await page.locator('header select').selectOption(locale);
+      const service = page.getByRole('heading', {name:label,exact:true}).locator('..');
+      await service.getByRole('link').click();
+      await page.waitForURL(/empresas\/proposta/);
+      assert.equal(await page.locator('select[name="solution"]').inputValue(),'Recrutamento e seleção');
+    }
     assert.deepEqual(errors,[],`uncaught browser errors ${width}px`);
     console.log(`PASS ${width}px: homepage, selected free proposal, Academy and private login redirect; no browser errors`);
     await page.close();

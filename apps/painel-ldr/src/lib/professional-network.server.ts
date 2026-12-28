@@ -76,19 +76,22 @@ async function ensureAccount(userId: string, email: string | null) {
 
 export async function getNetworkLanding() {
   const requestAuth = await resolveRequestAuth();
+  if (!requestAuth.supabase) {
+    return { categories: [], plans: [], profiles: [], events: [], config: [], directoryUnavailable: true };
+  }
   const publicDb = requestAuth.supabase as unknown as { from: (table: string) => any };
   const configPromise = process.env["SUPABASE_SERVICE_ROLE_KEY"]
     ? db.from("platform_financial_config").select("config_key,numeric_value,text_value").eq("active", true)
     : Promise.resolve({ data: [] });
 
-  const [{ data: categories }, { data: plans }, { data: profiles }, { data: events }, { data: config }] = await Promise.all([
+  const [{ data: categories }, { data: plans }, { data: profiles, error: profilesError }, { data: events }, { data: config }] = await Promise.all([
     publicDb.from("professional_categories").select("id,slug,name_pt,name_en,name_fr,name_es,active,sort_order").eq("active", true).order("sort_order"),
     Promise.resolve({ data: [] }),
     publicDb.from("professional_profiles").select("id,slug,display_name,professional_title,category_id,city,country_code,languages,online_enabled,in_person_enabled,public_region,photo_url,about,specialties,identity_verified,documents_verified,profile_verified,view_count").eq("is_public", true).eq("profile_status", "active").eq("compliance_status", "approved").order("display_name"),
     publicDb.from("professional_events").select("id,event_type,title,description,instructor,starts_at,ends_at,timezone,published,access_tier").eq("published", true).eq("access_tier", "free").gte("starts_at", new Date().toISOString()).order("starts_at").limit(8),
     configPromise,
   ]);
-  return { categories: categories ?? [], plans: plans ?? [], profiles: profiles ?? [], events: events ?? [], config: config ?? [] };
+  return { categories: categories ?? [], plans: plans ?? [], profiles: profiles ?? [], events: events ?? [], config: config ?? [], directoryUnavailable: Boolean(profilesError) };
 }
 
 export async function getPublicProfessional(slug: string) {

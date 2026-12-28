@@ -31,9 +31,19 @@ test('academic return preserves nested route, search and hash; rejects external 
   assert.equal(helper.academicReturnPath(next), next);
   assert.equal(helper.academicLoginHref(next), `/cliente/login?next=${encodeURIComponent(next)}`);
   assert.equal(helper.academicReturnPath('/cliente/biblioteca'), '/cliente/biblioteca');
-  const training = '/cliente/treinamentos/psicanalise';
-  assert.equal(helper.academicReturnPath(training), training);
-  assert.equal(helper.academicLoginHref(training), '/cliente/login?next=' + encodeURIComponent(training));
+  for (const training of [
+    '/cliente/treinamentos/psicanalise',
+    '/cliente/treinamentos/formacao-profissional/recrutamento-selecao',
+    '/cliente/cursos/assinatura/auxiliar-de-escritorio',
+    '/cliente/cursos/frances-negocios-a1',
+    '/cliente/formacoes/gestao-pessoas-rh',
+  ]) {
+    assert.equal(helper.academicReturnPath(training), training);
+    assert.equal(helper.academicLoginHref(training), '/cliente/login?next=' + encodeURIComponent(training));
+  }
+  for (const unrelated of ['/cliente/treinamentos/logout', '/cliente/cursos/assinatura/foo%2Fbar', '/cliente/treinamentos/psicanalise/certificado']) {
+    assert.equal(helper.academicReturnPath(unrelated), null);
+  }
   assert.equal(helper.academicLoginHref('/cliente/biblioteca'), '/cliente/login?next=%2Fcliente%2Fbiblioteca');
   for (const target of ['https://evil.test', '//evil.test/cliente/rede-academica', '/\\evil.test', '/cliente/rede-academica-falsa', '/cliente/rede-academica/../../admin', '/cliente/rede-academica\r\nLocation: bad', null, 1]) {
     assert.equal(helper.academicReturnPath(target), null, String(target));
