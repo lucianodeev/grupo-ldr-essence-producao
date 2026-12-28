@@ -24,8 +24,9 @@ async function stripeSession(id, action = "") {
   return response.json();
 }
 
-async function completedCheckoutEvent(sessionId) {
+async function completedCheckoutEvent(matches, after) {
   const params = new URLSearchParams({ type: "checkout.session.completed", limit: "50" });
+  if (after) params.set("created[gte]", String(after));
   for (let attempt = 0; attempt < 10; attempt++) {
     const response = await fetch(`https://api.stripe.com/v1/events?${params}`, {
       headers: { Authorization: `Bearer ${key}` },
@@ -33,14 +34,37 @@ async function completedCheckoutEvent(sessionId) {
     });
     if (!response.ok) throw Error(`Stripe TEST event request failed with HTTP ${response.status}.`);
     const { data } = await response.json();
-    const event = data.find(e => e.livemode === false && e.data?.object?.id === sessionId);
+    const event = data.find(e => e.livemode === false && matches(e.data?.object));
     if (event) return event;
     await new Promise(resolve => setTimeout(resolve, 2000));
   }
   throw Error("The Stripe TEST completion event was not available.");
 }
 
-if (!process.argv.includes("--pay-one")) for (const [catalogKey, returnPath] of testCourses) {
+async function saveCompletionEvent(event) {
+  const object = event.data.object;
+  await writeFile(process.env.ACADEMY_STRIPE_EVENT_FILE, JSON.stringify({
+    id: event.id, type: event.type, livemode: event.livemode,
+    data: { object: {
+      id: object.id, amount_total: object.amount_total, currency: object.currency,
+      payment_status: object.payment_status, payment_intent: object.payment_intent,
+      metadata: object.metadata,
+    } },
+  }), { mode: 0o600 });
+}
+
+if (process.argv.includes("--replay-test-payment")) {
+  const after = Math.floor(Date.parse(process.env.ACADEMY_PROOF_FROM) / 1000);
+  assert.ok(Number.isFinite(after), "A Stripe TEST event date is required.");
+  const event = await completedCheckoutEvent(object =>
+    object?.livemode === false && object.metadata?.probe === "true" &&
+    object.metadata?.checkout_kind === "academy_certificate" &&
+    object.metadata?.catalog_key === testCourses[0][0] &&
+    object.payment_status === "paid" && object.amount_total === 990 && object.currency === "eur",
+  after);
+  await saveCompletionEvent(event);
+  console.log("Retrieved the completed Stripe TEST certificate event for isolated replay.");
+} else if (!process.argv.includes("--pay-one")) for (const [catalogKey, returnPath] of testCourses) {
   for (const [currency, amount] of Object.entries(ACADEMY_CERTIFICATE_PRICES)) {
     const id = randomUUID();
     const metadata = {
@@ -129,7 +153,7 @@ if (process.argv.includes("--pay-one")) {
     }
     for (const frame of page.frames()) {
       const country = frame.locator('select#billingCountry, select[autocomplete="country"]').first();
-      if (await country.isVisible() && await country.locator('option[value="US"]').count()) {
+      if (await country.isVisible().catch(() => false) && await country.locator('option[value="US"]').count().catch(() => 0)) {
         await country.selectOption("US");
         break;
       }
@@ -138,9 +162,9 @@ if (process.argv.includes("--pay-one")) {
     await fillVisible('#billingPostalCode, input[autocomplete="postal-code"], input[name="billingPostalCode"], input[placeholder*="ZIP" i]', "10001");
     for (const frame of page.frames()) {
       const save = frame.getByRole("checkbox", { name: /save my information|save.*faster|remember.*details/i }).first();
-      if (await save.isVisible() && await save.isChecked()) await save.uncheck();
+      if (await save.isVisible().catch(() => false) && await save.isChecked().catch(() => false)) await save.uncheck();
       const phoneCountry = frame.locator('select[name*="phone" i], select[id*="phone" i]').first();
-      if (await phoneCountry.isVisible() && await phoneCountry.locator('option[value="US"]').count()) {
+      if (await phoneCountry.isVisible().catch(() => false) && await phoneCountry.locator('option[value="US"]').count().catch(() => 0)) {
         await phoneCountry.selectOption("US");
       }
     }
@@ -179,17 +203,8 @@ if (process.argv.includes("--pay-one")) {
     assert.equal(paid.currency, "eur");
     assert.equal(paid.metadata.order_id, id);
     if (process.env.ACADEMY_STRIPE_EVENT_FILE) {
-      const event = await completedCheckoutEvent(session.id);
-      // Keep only the fields consumed by the certificate webhook. Do not retain billing details.
-      const object = event.data.object;
-      await writeFile(process.env.ACADEMY_STRIPE_EVENT_FILE, JSON.stringify({
-        id: event.id, type: event.type, livemode: event.livemode,
-        data: { object: {
-          id: object.id, amount_total: object.amount_total, currency: object.currency,
-          payment_status: object.payment_status, payment_intent: object.payment_intent,
-          metadata: object.metadata,
-        } },
-      }), { mode: 0o600 });
+      const event = await completedCheckoutEvent(object => object?.id === session.id);
+      await saveCompletionEvent(event);
     }
     console.log("Stripe TEST hosted payment confirmed: Psychoanalysis certificate, EUR 990 minor units.");
   } finally {
