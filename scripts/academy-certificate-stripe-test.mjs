@@ -23,7 +23,7 @@ async function stripeSession(id, action = "") {
   return response.json();
 }
 
-for (const [catalogKey, returnPath] of testCourses) {
+if (!process.argv.includes("--pay-one")) for (const [catalogKey, returnPath] of testCourses) {
   for (const [currency, amount] of Object.entries(ACADEMY_CERTIFICATE_PRICES)) {
     const id = randomUUID();
     const metadata = {
@@ -55,5 +55,55 @@ for (const [catalogKey, returnPath] of testCourses) {
       assert.equal(closed.status, "expired");
     }
     console.log(`Stripe TEST verified and expired: ${catalogKey}, ${currency} ${amount} minor units.`);
+  }
+}
+
+if (process.argv.includes("--pay-one")) {
+  const { chromium } = await import(process.env.ACADEMY_STRIPE_BROWSER_MODULE);
+  const browser = await chromium.launch({ headless: true });
+  const [catalogKey, returnPath] = testCourses[0];
+  const id = randomUUID();
+  let session;
+  try {
+    session = await hostedServiceCheckout({
+      id, title: "LDR Academy · Test certificate", amount_cents: ACADEMY_CERTIFICATE_PRICES.EUR,
+      currency: "EUR", contact_email: "ldr-certificate@example.invalid",
+    }, {
+      checkout_kind: "academy_certificate", order_id: id,
+      customer_id: randomUUID(), catalog_key: catalogKey, probe: "true",
+    }, Math.floor(Date.now() / 1000) + 3600, { env: { STRIPE_SECRET_KEY: key }, returnPath });
+    const before = await stripeSession(session.id);
+    assert.equal(before.livemode, false);
+    assert.equal(before.payment_status, "unpaid");
+    const page = await browser.newPage({ locale: "en-US" });
+    await page.route("https://ldrecossistema.online/**", route => route.fulfill({ status: 200, body: "Synthetic return" }));
+    await page.goto(session.url, { waitUntil: "domcontentloaded" });
+    const card = page.locator("#cardNumber");
+    if (!(await card.isVisible())) {
+      const cardChoice = page.getByRole("button", { name: /^(Card|Credit or debit card)$/i });
+      if (await cardChoice.count()) await cardChoice.first().click();
+    }
+    await card.fill("4242424242424242");
+    await page.locator("#cardExpiry").fill("1234");
+    await page.locator("#cardCvc").fill("123");
+    await page.locator("#billingName").fill("LDR Certificate Test");
+    const postal = page.locator("#billingPostalCode");
+    if (await postal.isVisible()) await postal.fill("10001");
+    await page.locator('button[type="submit"]').last().click();
+    await page.waitForURL(url => url.origin === "https://ldrecossistema.online" && url.pathname === returnPath, { timeout: 60000 });
+    const paid = await stripeSession(session.id);
+    assert.equal(paid.livemode, false);
+    assert.equal(paid.status, "complete");
+    assert.equal(paid.payment_status, "paid");
+    assert.equal(paid.amount_total, ACADEMY_CERTIFICATE_PRICES.EUR);
+    assert.equal(paid.currency, "eur");
+    assert.equal(paid.metadata.order_id, id);
+    console.log("Stripe TEST hosted payment confirmed: Psychoanalysis certificate, EUR 990 minor units.");
+  } finally {
+    await browser.close();
+    if (session) {
+      const state = await stripeSession(session.id);
+      if (state.status === "open") await stripeSession(session.id, "/expire");
+    }
   }
 }
