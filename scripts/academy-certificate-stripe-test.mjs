@@ -99,10 +99,23 @@ if (process.argv.includes("--pay-one")) {
     await cardFrame.locator(cardSelector).first().fill("4242424242424242");
     await cardFrame.locator('#cardExpiry, input[autocomplete="cc-exp"], input[name="cardExpiry"]').first().fill("1234");
     await cardFrame.locator('#cardCvc, input[autocomplete="cc-csc"], input[name="cardCvc"]').first().fill("123");
-    const name = page.locator('#billingName, input[autocomplete="cc-name"]').first();
-    if (await name.isVisible()) await name.fill("LDR Certificate Test");
-    const postal = page.locator('#billingPostalCode, input[autocomplete="postal-code"]').first();
-    if (await postal.isVisible()) await postal.fill("10001");
+    async function fillVisible(selector, value) {
+      for (const frame of page.frames()) {
+        for (const field of await frame.locator(selector).all()) {
+          if (await field.isVisible() && await field.isEditable()) await field.fill(value);
+        }
+      }
+    }
+    for (const frame of page.frames()) {
+      const country = frame.locator('select#billingCountry, select[autocomplete="country"]').first();
+      if (await country.isVisible() && await country.locator('option[value="US"]').count()) {
+        await country.selectOption("US");
+        break;
+      }
+    }
+    await fillVisible('#billingName, input[autocomplete="cc-name"], input[name="billingName"], input[placeholder*="name on card" i]', "LDR Certificate Test");
+    await fillVisible('#billingPostalCode, input[autocomplete="postal-code"], input[name="billingPostalCode"], input[placeholder*="ZIP" i]', "10001");
+    await fillVisible('input[type="tel"], input[autocomplete="tel"]', "2025550143");
     const frames = page.frames();
     const actions = await Promise.all(frames.map(async frame => {
       const explicit = frame.locator('button.SubmitButton, [data-testid="hosted-payment-submit-button"]').first();
