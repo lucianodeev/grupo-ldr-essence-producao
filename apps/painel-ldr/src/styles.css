@@ -419,6 +419,7 @@ html[data-academy-font-scale="120"] .academy-accessibility-shell { font-size: 12
 
 .ldr-home-brand span { color: #197c61; }
 .ldr-home-nav nav { gap: clamp(.8rem, 2.5vw, 2rem); font-size: .875rem; font-weight: 700; }
+.ldr-home-nav nav a { display: inline-flex; min-height: 2rem; align-items: center; }
 .ldr-home-controls { margin-inline-start: auto; gap: .75rem; }
 .ldr-home-controls select { min-height: 2.75rem; border-color: #b6c6bf; }
 .ldr-account-link { gap: .35rem; min-height: 2.75rem; color: #174535; font-size: .875rem; font-weight: 800; }
@@ -509,7 +510,7 @@ html[data-academy-font-scale="120"] .academy-accessibility-shell { font-size: 12
 .ldr-home-footer { display: flex; gap: 1rem; flex-wrap: wrap; padding-block: 1.5rem; font-weight: 700; }
 .ldr-home-footer a { text-decoration: underline; text-underline-offset: 3px; }
 
-.academy-integrated-legacy > main > section:first-child { display: none; }
+.academy-integrated-legacy > div > section:first-child { display: none; }
 
 @media (max-width: 48rem) {
   .ldr-home-nav nav { order: 3; width: 100%; flex-wrap: wrap; }

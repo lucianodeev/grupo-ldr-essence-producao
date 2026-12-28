@@ -151,6 +151,7 @@ function PublicHome() {
   const [title, description, courses, proposal] = homeCopy[locale];
   const business = businessCopy[locale];
   const nav = navigationCopy[locale];
+  const BusinessTitle = area === "business" ? "h1" : "h2";
   useEffect(() => {
     if (typeof window !== "undefined" && /^portal\.ldrrhestrategia\.com$/i.test(window.location.hostname)) {
       window.location.replace("/cliente/login");
@@ -173,6 +174,7 @@ function PublicHome() {
         </div>
       </div>
     </header>
+    <main>
     {!area && <>
       <section className="ldr-home-hero" aria-labelledby="international-ecosystem-sign">
         <div className="ldr-home-wrap ldr-hero-grid">
@@ -209,7 +211,7 @@ function PublicHome() {
     {area !== "academy" && <section aria-labelledby="ldr-business-title" className="ldr-home-business px-5 py-12 text-white">
       <div className="mx-auto max-w-6xl">
         <p className="text-xs font-bold uppercase tracking-[.2em] text-[#f4c76b]">{business.business}</p>
-        <h2 id="ldr-business-title" className="mt-3 max-w-3xl font-serif text-3xl font-bold leading-tight text-white! md:text-5xl">{business.businessTitle}</h2>
+        <BusinessTitle id="ldr-business-title" className="mt-3 max-w-3xl font-serif text-3xl font-bold leading-tight text-white! md:text-5xl">{business.businessTitle}</BusinessTitle>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-white/80 md:text-base">{business.businessIntro}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/empresas/proposta" className="rounded-full bg-[#f4c76b] px-6 py-3 text-sm font-bold text-[#1f1303]">{business.request}</Link>
@@ -235,6 +237,7 @@ function PublicHome() {
     <div className="academy-integrated-legacy">
       <AcademyUniversityHome />
     </div>
+    </main>
     <footer className="ldr-home-wrap ldr-home-footer">
       <Link to="/ecossistema">{business.map}</Link>
       <Link to="/feira360">{business.find}</Link>

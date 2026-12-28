@@ -40,7 +40,7 @@ export function AcademyUniversityHome(){
  const filteredEbooks=PSYCHOANALYSIS_EBOOKS.filter(e=>(`${e.title} ${e.subtitle}`).toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>(ebookHotKeys.has(b.key)?2:ebookPremiumKeys.has(b.key)?1:0)-(ebookHotKeys.has(a.key)?2:ebookPremiumKeys.has(a.key)?1:0));
  const filtered=useMemo(()=>courses.filter(c=>(kind==="all"||c.kind===kind)&&(`${c.title} ${c.desc}`).toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>Number(Boolean(b.popular))-Number(Boolean(a.popular))),[courses,kind,q]);
  const chips:[[Kind,string],...[Kind,string][]]=[["all",t.all],["psicanalise",t.psy],["negocios",t.business],["carreira",t.career],["rh",t.rh],["ia",t.ai],["ebooks",t.ebooks]];
- return <main className="bg-[#fbfaf6] text-[#071426]">
+ return <div className="bg-[#fbfaf6] text-[#071426]">
   <section className="border-b border-[#d6ad63]/25 bg-gradient-to-br from-[#071426] via-[#0d2d4d] to-[#173f6b] text-white"><div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12"><p className="text-[10px] font-black uppercase tracking-[.24em] text-[#d6ad63]">{t.eyebrow}</p><div className="mt-3 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end"><div><h1 className="font-serif text-4xl leading-tight !text-white sm:text-5xl">{t.brand}</h1><h2 className="mt-3 max-w-3xl text-2xl font-black leading-tight !text-white sm:text-3xl">{t.hero}</h2><p className="mt-3 max-w-3xl text-sm leading-7 !text-white/75 sm:text-base">{t.sub}</p></div><div className="academy-home-hero-actions grid gap-2 sm:grid-cols-2 lg:w-[460px] lg:gap-3"><a href="#cursos" className="rounded-xl bg-[#d6ad63] px-4 py-3 text-center text-xs font-black text-[#281605]">{t.explore}</a><a href="/cliente/biblioteca" className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-center text-xs font-black !text-white">{t.library}</a></div></div></div></section>
 
   <AcademyGiveawayBanner />
@@ -85,5 +85,5 @@ export function AcademyUniversityHome(){
 
   <section className="bg-[#071426] text-white"><div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-10 sm:px-6 lg:flex-row lg:items-center lg:justify-between"><div className="flex gap-4"><Library className="mt-1 h-7 w-7 text-[#d6ad63]"/><div><h2 className="font-serif text-3xl text-[#fff7e7]">{t.subscription}</h2><p className="mt-2 max-w-2xl text-sm text-white/70">{t.subscriptionText}</p></div></div><a href="/cliente/biblioteca" className="rounded-xl bg-[#d6ad63] px-6 py-4 text-center text-xs font-black text-[#281605]">{t.subscribe}</a></div></section>
 
- </main>;
+ </div>;
 }
