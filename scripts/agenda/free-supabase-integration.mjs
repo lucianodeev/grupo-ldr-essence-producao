@@ -155,7 +155,34 @@ try{
  pass('Calendar event cancelled and absent after refund; further synchronization denied');
  pass('refund fixture blocks further bookings; existing Calendar cancellation remains operational');
  if(process.env.LDR_LOCAL_BROWSER_IDENTITIES){
-  fs.writeFileSync(process.env.LDR_LOCAL_BROWSER_IDENTITIES,JSON.stringify({master:master.session,owner:owner.session,other:other.session,protocol:contact.protocol,title:input.title}),{mode:0o600});
+  // Minimal Academy schema for the local Auth/browser certificate journey.
+  await pg.query(`
+    CREATE TABLE training_programs(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug text UNIQUE, title text, description text, status text);
+    CREATE TABLE training_cohorts(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), training_id uuid REFERENCES training_programs(id), cohort_number integer, capacity integer, status text);
+    CREATE TABLE training_enrollments(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), training_id uuid REFERENCES training_programs(id), customer_id uuid REFERENCES customers(id), cohort_id uuid REFERENCES training_cohorts(id), enrolled_at timestamptz, active boolean, progress_percent integer, completed_at timestamptz, certificate_available_at timestamptz, UNIQUE(training_id,customer_id));
+    CREATE TABLE training_project_submissions(training_id uuid REFERENCES training_programs(id), customer_id uuid REFERENCES customers(id), status text);
+    CREATE TABLE library_progress(customer_id uuid REFERENCES customers(id), product_key text, progress_percent integer, current_location text, updated_at timestamptz);
+    GRANT ALL ON training_programs, training_cohorts, training_enrollments, training_project_submissions, library_progress TO service_role;
+    NOTIFY pgrst,'reload schema';
+  `);
+  const program=await pg.query("INSERT INTO training_programs(slug,title,status) VALUES ('formacao-psicanalise','Psicanálise','published') RETURNING id");
+  const trainingId=program.rows[0].id;
+  const cohort=await pg.query("INSERT INTO training_cohorts(training_id,cohort_number,capacity,status) VALUES ($1,1,25,'open') RETURNING id",[trainingId]);
+  let certificateEvent;
+  for(const actor of [owner,other]){
+   const account=await customer.resolveClient(actor.user.id,actor.user.email);assert.equal(account.status,'ok');
+   const customerId=account.customer.id;
+   await pg.query("INSERT INTO training_enrollments(training_id,customer_id,cohort_id,enrolled_at,active,progress_percent) VALUES ($1,$2,$3,now()-interval '235 days',true,100)",[trainingId,customerId,cohort.rows[0].id]);
+   await pg.query("INSERT INTO training_project_submissions VALUES ($1,$2,'approved')",[trainingId,customerId]);
+   if(actor===owner){
+    const orderId=randomUUID();
+    const metadata={checkout_kind:'academy_certificate',order_id:orderId,customer_id:customerId,catalog_key:'certificado_formacao_psicanalise'};
+    const sessionId='cs_test_certificateBrowser';
+    unwrap(await admin.from('orders').insert({id:orderId,order_number:'',customer_id:customerId,contact_email:actor.user.email,title:'Synthetic certificate',service_type:'produto_digital',catalog_key:metadata.catalog_key,amount_cents:990,currency:'EUR',payment_status:'pendente',status:'novo',priority:'media',stripe_checkout_session_id:sessionId,metadata}).select('id').single());
+    certificateEvent={id:'evt_certificateBrowser',type:'checkout.session.completed',livemode:false,data:{object:{id:sessionId,payment_status:'paid',amount_total:990,currency:'eur',payment_intent:'pi_testCertificateBrowser',metadata}}};
+   }
+  }
+  fs.writeFileSync(process.env.LDR_LOCAL_BROWSER_IDENTITIES,JSON.stringify({master:master.session,owner:owner.session,other:other.session,protocol:contact.protocol,title:input.title,certificateEvent}),{mode:0o600});
  }
  console.log(`PASS ${checks} free local Supabase integrated checks; Stripe fixture; production financial data untouched`);
 }finally{
