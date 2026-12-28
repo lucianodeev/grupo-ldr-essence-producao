@@ -18,6 +18,6 @@ export const clientStartPsychoanalysisCertificateCheckout = createServerFn({ met
     return data;
   })
   .handler(async ({ context, data }) => {
-    const { startPsychoanalysisCertificateCheckout } = await import("@/lib/academy-certificate-checkout.server");
-    return startPsychoanalysisCertificateCheckout(context.userId, emailOf(context.claims), data.currency);
+    const { startAcademyCertificateCheckout } = await import("@/lib/academy-certificate-checkout.server");
+    return startAcademyCertificateCheckout(context.userId, emailOf(context.claims), data.currency);
   });

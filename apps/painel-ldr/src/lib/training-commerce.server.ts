@@ -184,13 +184,28 @@ export async function createDoMamaoProjectReviewCheckout(userId: string, email: 
   return { url: session.url };
 }
 
+export async function isDoMamaoCertificateEligible(customerId: string) {
+  const training = await trainingRow();
+  const current = await enrollment(customerId, training.id);
+  if (!current) return false;
+  const { data: saved, error } = await db.from("training_state")
+    .select("completed_at,certificate_available_at")
+    .eq("training_id", training.id).eq("customer_id", customerId).maybeSingle();
+  if (error) fail("Não foi possível verificar a conclusão da formação.");
+  const completed = saved?.completed_at ?? current.completed_at;
+  const available = saved?.certificate_available_at ?? current.certificate_available_at;
+  return Boolean(completed && available && Date.parse(available) <= Date.now());
+}
+
 export async function getDoMamaoTrainingExperience(userId: string, email: string | null) {
   const customer = await customerFor(userId, email);
   const training = await trainingRow();
   let currentEnrollment = await enrollment(customer.id, training.id);
-  if (!currentEnrollment) { const order = await paidOrder(customer.id); if (order) { await provisionFromPaidOrder(customer.id, order); currentEnrollment = await enrollment(customer.id, training.id); } }
-  if (!currentEnrollment) currentEnrollment = await ensureOwnerEnrollment(customer.id, training.id, email, userId);
-  if (!currentEnrollment) fail("Compre o treinamento para liberar este conteúdo.");
+  if (!currentEnrollment) {
+    await getDoMamaoTrainingOffer(userId, email);
+    currentEnrollment = await enrollment(customer.id, training.id);
+  }
+  if (!currentEnrollment) fail("Não foi possível iniciar a matrícula gratuita.");
 
   const { data: existingIncluded } = await db.from("training_project_review_credits").select("id,source").eq("training_id", training.id).eq("customer_id", customer.id).in("source", ["included","manual"]);
   const missingIncluded = Math.max(0, 3 - (existingIncluded ?? []).length);
