@@ -31,6 +31,9 @@ test('academic return preserves nested route, search and hash; rejects external 
   assert.equal(helper.academicReturnPath(next), next);
   assert.equal(helper.academicLoginHref(next), `/cliente/login?next=${encodeURIComponent(next)}`);
   assert.equal(helper.academicReturnPath('/cliente/biblioteca'), '/cliente/biblioteca');
+  const training = '/cliente/treinamentos/psicanalise';
+  assert.equal(helper.academicReturnPath(training), training);
+  assert.equal(helper.academicLoginHref(training), '/cliente/login?next=' + encodeURIComponent(training));
   assert.equal(helper.academicLoginHref('/cliente/biblioteca'), '/cliente/login?next=%2Fcliente%2Fbiblioteca');
   for (const target of ['https://evil.test', '//evil.test/cliente/rede-academica', '/\\evil.test', '/cliente/rede-academica-falsa', '/cliente/rede-academica/../../admin', '/cliente/rede-academica\r\nLocation: bad', null, 1]) {
     assert.equal(helper.academicReturnPath(target), null, String(target));
