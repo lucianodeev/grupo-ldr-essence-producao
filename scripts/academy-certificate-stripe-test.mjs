@@ -128,16 +128,24 @@ if (process.argv.includes("--pay-one")) {
       }
     }
     await fillVisible('input[type="tel"], input[autocomplete="tel"], input[name*="phone" i], input[id*="phone" i]', "+12025550143");
-    const frames = page.frames();
-    const actions = await Promise.all(frames.map(async frame => {
-      const explicit = frame.locator('button.SubmitButton, [data-testid="hosted-payment-submit-button"]').first();
-      if (await explicit.isVisible()) return explicit;
-      const pay = frame.getByRole("button", { name: /^(Pay|Payer|Pagar)(?! with | avec | com )( |$)/ }).last();
-      return await pay.isVisible() ? pay : null;
-    }));
-    const submit = actions.find(Boolean);
-    if (!submit) throw Error("Stripe TEST payment button was unavailable to the test browser.");
-    await submit.click({ timeout: 10000 });
+    let clicked = false;
+    for (let attempt = 0; !clicked && attempt < 8; attempt++) {
+      for (const frame of page.frames()) {
+        try {
+          const explicit = frame.locator('button.SubmitButton, [data-testid="hosted-payment-submit-button"]').first();
+          const pay = frame.getByRole("button", { name: /^(Pay|Payer|Pagar)(?! with | avec | com )( |$)/ }).last();
+          const submit = await explicit.isVisible() ? explicit : pay;
+          if (!(await submit.isVisible())) continue;
+          await submit.click({ timeout: 5000 });
+          clicked = true;
+          break;
+        } catch (error) {
+          if (!frame.isDetached()) throw error;
+        }
+      }
+      if (!clicked) await page.waitForTimeout(500);
+    }
+    if (!clicked) throw Error("Stripe TEST payment button was unavailable to the test browser.");
     let paid = await stripeSession(session.id);
     for (let attempt = 0; paid.payment_status !== "paid" && attempt < 12; attempt++) {
       await page.waitForTimeout(2000);
