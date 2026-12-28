@@ -103,7 +103,20 @@ if (process.argv.includes("--pay-one")) {
     if (await name.isVisible()) await name.fill("LDR Certificate Test");
     const postal = page.locator('#billingPostalCode, input[autocomplete="postal-code"]').first();
     if (await postal.isVisible()) await postal.fill("10001");
-    await page.locator('button[type="submit"]').last().click();
+    const paySelector = 'button[type="submit"], button.SubmitButton, [data-testid="hosted-payment-submit-button"]';
+    const submit = (await Promise.all(page.frames().map(async frame => {
+      const explicit = frame.locator(paySelector).first();
+      if (await explicit.isVisible()) return explicit;
+      const pay = frame.getByRole("button", { name: /^(Pay|Payer|Pagar)( |$)/ }).last();
+      return await pay.isVisible() ? pay : null;
+    }))).find(Boolean);
+    if (!submit) {
+      const buttons = await Promise.all(page.frames().map(frame =>
+        frame.getByRole("button").allTextContents()));
+      console.log(JSON.stringify({ buttonLabels: buttons.flat().map(x => x.trim()).filter(Boolean) }));
+      throw Error("Stripe TEST payment button was unavailable to the test browser.");
+    }
+    await submit.click({ timeout: 10000 });
     await page.waitForURL(url => url.origin === "https://ldrecossistema.online" && url.pathname === returnPath, { timeout: 60000 });
     const paid = await stripeSession(session.id);
     assert.equal(paid.livemode, false);
