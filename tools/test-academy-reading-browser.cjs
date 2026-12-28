@@ -116,7 +116,7 @@ const fixture = {
         });
         await article.waitFor();
         assert.ok((await article.innerText()).length > 1000);
-        const practice = page.getByRole("region", { name: "Percurso prático de 60 horas estimadas" });
+        const practice = page.getByRole("region", { name: "Percurso prático — 60 horas estimadas" });
         await practice.waitFor();
         const practiceText = await practice.innerText();
         assert.ok(practiceText.includes(fixture.practiceGuide.modules[index].title));

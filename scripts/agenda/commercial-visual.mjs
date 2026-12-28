@@ -30,9 +30,9 @@ try {
     await page.screenshot({path:`${evidence}/homepage-${width}.jpg`,fullPage:false});
     const technology=page.getByRole('heading',{name:'Tecnologia, IA e automação',exact:true}).locator('..');
     await technology.getByRole('link',{name:'Solicitar proposta →',exact:true}).click();
-    await page.getByRole('heading',{name:'Vamos construir a proposta certa.',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Solicitar proposta empresarial',exact:true}).waitFor();
     assert.equal(await page.getByLabel('Solução de interesse').inputValue(),'Tecnologia, IA e automação');
-    await page.getByText('Não é necessário pagar para pedir orçamento',{exact:false}).waitFor();
+    await page.getByText('O pedido é gratuito',{exact:false}).waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`proposal overflow ${width}px`);
     await page.screenshot({path:`${evidence}/proposal-${width}.jpg`,fullPage:false});
     await page.goto(`${origin}/empresas/servicos`,{waitUntil:'networkidle'});

@@ -19,7 +19,7 @@ try {
   const routes = new Map([
     ['/empresas', 'Pessoas, estratégia e desenvolvimento'],
     ['/empresas/servicos', 'RH &amp; Estratégia'],
-    ['/empresas/proposta', 'Vamos construir a proposta certa'],
+    ['/empresas/proposta', 'Solicitar proposta empresarial'],
     ['/empresas/academy', 'Academy para empresas e instituições'],
     ['/empresas/ldr-one', 'LDR ONE para empresas'],
     ['/empresas/integracao-colaboradores', 'Uma chegada preparada. Um primeiro mês com direção.'],
@@ -35,7 +35,7 @@ try {
     if (route === '/empresas/proposta') {
       assert.match(html, /name="consent"/);
       assert.match(html, /name="organization"/);
-      assert.match(html, /Enviar pedido institucional/);
+      assert.match(html, /Enviar pedido/);
     }
     for (const match of html.matchAll(/href="(\/(?!\/)[^"#]*)"/g)) links.add(match[1].replaceAll('&amp;', '&'));
     console.log(`${route}: HTTP 200, heading verified`);
