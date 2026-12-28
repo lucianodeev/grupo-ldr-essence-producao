@@ -36,6 +36,69 @@ export const PAYMENT_STATUSES: { value: PaymentStatus; label: string; tone: Tone
   { value: "falhou", label: "Falhou", tone: "danger" },
 ];
 
+const orderStatusCopy: Record<"pt" | "en" | "fr" | "es", Record<OrderStatus | PaymentStatus, string>> = {
+  "pt": {
+    "novo": "Novo",
+    "em_analise": "Em análise",
+    "em_andamento": "Em andamento",
+    "aguardando_cliente": "Aguardando cliente",
+    "em_revisao": "Em revisão",
+    "concluido": "Concluído",
+    "cancelado": "Cancelado",
+    "pendente": "Pagamento pendente",
+    "pago": "Pago",
+    "reembolsado": "Reembolsado",
+    "falhou": "Falhou",
+    "parcialmente_reembolsado": "Parcialmente reembolsado"
+  },
+  "en": {
+    "novo": "New",
+    "em_analise": "Under review",
+    "em_andamento": "In progress",
+    "aguardando_cliente": "Waiting for customer",
+    "em_revisao": "In revision",
+    "concluido": "Completed",
+    "cancelado": "Cancelled",
+    "pendente": "Payment pending",
+    "pago": "Paid",
+    "reembolsado": "Refunded",
+    "falhou": "Failed",
+    "parcialmente_reembolsado": "Partially refunded"
+  },
+  "fr": {
+    "novo": "Nouveau",
+    "em_analise": "En cours d’examen",
+    "em_andamento": "En cours",
+    "aguardando_cliente": "En attente du client",
+    "em_revisao": "En révision",
+    "concluido": "Terminé",
+    "cancelado": "Annulé",
+    "pendente": "Paiement en attente",
+    "pago": "Payé",
+    "reembolsado": "Remboursé",
+    "falhou": "Échec",
+    "parcialmente_reembolsado": "Partiellement remboursé"
+  },
+  "es": {
+    "novo": "Nuevo",
+    "em_analise": "En análisis",
+    "em_andamento": "En curso",
+    "aguardando_cliente": "En espera del cliente",
+    "em_revisao": "En revisión",
+    "concluido": "Completado",
+    "cancelado": "Cancelado",
+    "pendente": "Pago pendiente",
+    "pago": "Pagado",
+    "reembolsado": "Reembolsado",
+    "falhou": "Fallido",
+    "parcialmente_reembolsado": "Reembolsado parcialmente"
+  }
+};
+
+export function orderStatusLabel(value: OrderStatus | PaymentStatus, locale: keyof typeof orderStatusCopy) {
+  return orderStatusCopy[locale][value] ?? value;
+}
+
 export const PRIORITIES: { value: PriorityLevel; label: string; tone: Tone }[] = [
   { value: "baixa", label: "Baixa", tone: "neutral" },
   { value: "media", label: "Média", tone: "info" },
@@ -83,10 +146,10 @@ export function toneOf<T extends string>(
   return list.find((i) => i.value === value)?.tone ?? "neutral";
 }
 
-export function formatMoney(cents: number | null | undefined, currency = "BRL"): string {
+export function formatMoney(cents: number | null | undefined, currency = "BRL", locale = "pt-BR"): string {
   if (cents === null || cents === undefined) return "—";
   try {
-    return new Intl.NumberFormat("pt-BR", { style: "currency", currency }).format(cents / 100);
+    return new Intl.NumberFormat(locale, { style: "currency", currency }).format(cents / 100);
   } catch {
     return `${(cents / 100).toFixed(2)} ${currency}`;
   }

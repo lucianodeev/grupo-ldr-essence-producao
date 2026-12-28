@@ -9,9 +9,50 @@ import {
   formatMoney,
   labelOf,
   toneOf,
+  orderStatusLabel,
 } from "@/lib/central";
 import { ClientBriefs } from "@/features/feira360/journeys";
+import { useI18n } from "@/lib/i18n";
 import { useClientOverview } from "@/lib/client-portal-data";
+
+const COPY = {
+  "pt": {
+    "title": "Meus pedidos",
+    "intro": "Todos os serviços contratados com a LDR.",
+    "loading": "Carregando…",
+    "due": "Prazo",
+    "amount": "Valor",
+    "empty": "Nenhum pedido",
+    "emptyText": "Assim que um pedido for registrado pela nossa equipe, ele aparecerá aqui."
+  },
+  "en": {
+    "title": "My orders",
+    "intro": "All services booked with LDR.",
+    "loading": "Loading…",
+    "due": "Due date",
+    "amount": "Amount",
+    "empty": "No orders",
+    "emptyText": "Once our team registers an order, it will appear here."
+  },
+  "fr": {
+    "title": "Mes commandes",
+    "intro": "Tous les services commandés auprès de LDR.",
+    "loading": "Chargement…",
+    "due": "Échéance",
+    "amount": "Montant",
+    "empty": "Aucune commande",
+    "emptyText": "Votre commande apparaîtra ici dès son enregistrement par notre équipe."
+  },
+  "es": {
+    "title": "Mis pedidos",
+    "intro": "Todos los servicios contratados con LDR.",
+    "loading": "Cargando…",
+    "due": "Fecha límite",
+    "amount": "Importe",
+    "empty": "No hay pedidos",
+    "emptyText": "Tu pedido aparecerá aquí cuando nuestro equipo lo registre."
+  }
+} as const;
 
 export const Route = createFileRoute("/_clientarea/cliente/pedidos")({
   head: () => ({
@@ -29,14 +70,16 @@ export const Route = createFileRoute("/_clientarea/cliente/pedidos")({
 });
 
 function ClientOrders() {
+  const { locale } = useI18n();
+  const t = COPY[locale];
   const { data, isLoading } = useClientOverview();
-  if (isLoading) return <p className="text-sm text-muted-foreground">Carregando…</p>;
+  if (isLoading) return <p className="text-sm text-muted-foreground">{t.loading}</p>;
 
   const orders = data?.orders ?? [];
 
   return (
     <div>
-      <PageHeader title="Meus pedidos" subtitle="Todos os serviços contratados com a LDR." />
+      <PageHeader title={t.title} subtitle={t.intro} />
       <ClientBriefs />
       {orders.length ? (
         <ul className="grid gap-3">
@@ -57,16 +100,16 @@ function ClientOrders() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <StatusBadge tone={toneOf(ORDER_STATUSES, o.status)}>
-                      {labelOf(ORDER_STATUSES, o.status)}
+                      {orderStatusLabel(o.status, locale)}
                     </StatusBadge>
                     <StatusBadge tone={toneOf(PAYMENT_STATUSES, o.payment_status)}>
-                      {labelOf(PAYMENT_STATUSES, o.payment_status)}
+                      {orderStatusLabel(o.payment_status, locale)}
                     </StatusBadge>
                   </div>
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Prazo: {formatDate(o.due_date)} · Valor:{" "}
-                  {formatMoney(o.amount_cents, o.currency)}
+                  {t.due}: {formatDate(o.due_date)} · {t.amount}:{" "}
+                  {formatMoney(o.amount_cents, o.currency, locale)}
                 </p>
               </Link>
             </li>
@@ -74,8 +117,8 @@ function ClientOrders() {
         </ul>
       ) : (
         <EmptyState
-          title="Nenhum pedido"
-          description="Assim que um pedido for registrado pela nossa equipe, ele aparecerá aqui."
+          title={t.empty}
+          description={t.emptyText}
         />
       )}
     </div>

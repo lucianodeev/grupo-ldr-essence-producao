@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { listMyQuotes, acceptMyQuote } from "@/lib/enterprise-quotes.functions";
-import { formatMoney } from "@/lib/central";
+import { formatMoney, orderStatusLabel } from "@/lib/central";
 
 import { useI18n } from "@/lib/i18n";
 
@@ -105,9 +105,9 @@ function Proposals() {
       const payable = !expired && quote.status !== "cancelado" && quote.paymentStatus === "pendente";
       return <li key={quote.id} id={`proposta-${quote.id}`} className="s8-card min-w-0 scroll-mt-24 space-y-4">
         <div><p className="text-xs font-bold text-muted-foreground">{quote.number}</p><h2 className="mt-2 font-serif text-2xl">{quote.title}</h2></div>
-        <p className="text-xl font-bold">{formatMoney(quote.amountCents, quote.currency)}</p>
+        <p className="text-xl font-bold">{formatMoney(quote.amountCents, quote.currency, locale)}</p>
         <p className="whitespace-pre-wrap text-sm leading-7">{quote.scope}</p>
-        <p className="text-sm">{t.expiry}: {new Date(quote.expiresAt * 1000).toLocaleString(locale)} · {t.payment}: {quote.paymentStatus} · {t.order}: {quote.status}</p>
+        <p className="text-sm">{t.expiry}: {new Date(quote.expiresAt * 1000).toLocaleString(locale)} · {t.payment}: {orderStatusLabel(quote.paymentStatus, locale)} · {t.order}: {orderStatusLabel(quote.status, locale)}</p>
         <p className="text-sm">{quote.sessions > 0 ? t.sessions.replace("{count}", String(quote.sessions)) : t.delivery}</p>
         {payable && <><label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={accepted[quote.id] ?? false} onChange={event => setAccepted({ ...accepted, [quote.id]: event.target.checked })} />{t.terms}</label>
           <button disabled={!accepted[quote.id] || payment.isPending} onClick={() => payment.mutate({ data: { id: quote.id, accepted: true } })} className="min-h-12 w-full rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{t.pay}</button></>}
