@@ -262,7 +262,7 @@ function Page() {
     return (
       <div className="min-h-screen grid place-items-center p-6">
         <div className="text-center">
-          <h1 className="font-serif text-3xl">Perfil não disponível</h1>
+          <h1 className="font-serif text-3xl">{{pt:"Perfil não disponível",en:"Profile unavailable",fr:"Profil indisponible",es:"Perfil no disponible"}[locale]}</h1>
           <Link to="/profissionais" className="mt-4 inline-block underline">
             {c.back}
           </Link>

@@ -31,6 +31,19 @@ test('academic return preserves nested route, search and hash; rejects external 
   assert.equal(helper.academicReturnPath(next), next);
   assert.equal(helper.academicLoginHref(next), `/cliente/login?next=${encodeURIComponent(next)}`);
   assert.equal(helper.academicReturnPath('/cliente/biblioteca'), '/cliente/biblioteca');
+  for (const training of [
+    '/cliente/treinamentos/psicanalise',
+    '/cliente/treinamentos/formacao-profissional/recrutamento-selecao',
+    '/cliente/cursos/assinatura/auxiliar-de-escritorio',
+    '/cliente/cursos/frances-negocios-a1',
+    '/cliente/formacoes/gestao-pessoas-rh',
+  ]) {
+    assert.equal(helper.academicReturnPath(training), training);
+    assert.equal(helper.academicLoginHref(training), '/cliente/login?next=' + encodeURIComponent(training));
+  }
+  for (const unrelated of ['/cliente/treinamentos/logout', '/cliente/cursos/assinatura/foo%2Fbar', '/cliente/treinamentos/psicanalise/certificado']) {
+    assert.equal(helper.academicReturnPath(unrelated), null);
+  }
   assert.equal(helper.academicLoginHref('/cliente/biblioteca'), '/cliente/login?next=%2Fcliente%2Fbiblioteca');
   for (const target of ['https://evil.test', '//evil.test/cliente/rede-academica', '/\\evil.test', '/cliente/rede-academica-falsa', '/cliente/rede-academica/../../admin', '/cliente/rede-academica\r\nLocation: bad', null, 1]) {
     assert.equal(helper.academicReturnPath(target), null, String(target));
@@ -188,6 +201,7 @@ test('failed login presents an accessible retry message instead of a silent loop
 test('client-side entry preserves the destination route before the browser URL changes', async () => {
   const route = load('routes/_clientarea.tsx', {
     '@tanstack/react-router': { createFileRoute: () => options => options, redirect: options => options },
+    '@/lib/i18n': { useI18n: () => ({ locale: 'pt' }) },
     '@/components/academy-accessibility-controls': {},
     '@/components/free-content-ads': {},
     '@/components/legacy-training-project-panel': {},

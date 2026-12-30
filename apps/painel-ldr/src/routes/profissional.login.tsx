@@ -7,7 +7,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { LanguageSelect, useI18n } from "@/lib/i18n";
 import { professionalDashboard } from "@/lib/professional-network.functions";
 
-export const Route=createFileRoute("/profissional/login")({head:()=>({meta:[{title:"Área do Profissional — Rede LDR"},{name:"description",content:"Acesse ou crie sua área profissional na Rede LDR para configurar perfil, plano, agenda e recursos da plataforma."},{name:"robots",content:"noindex"}]}),component:ProfessionalLogin});
+export const Route=createFileRoute("/profissional/login")({validateSearch:(search:Record<string,unknown>):{mode?:"cadastro";seller_ref?:string}=>({
+  ...(search["mode"] === "cadastro" ? { mode: "cadastro" as const } : {}),
+  ...(typeof search["seller_ref"] === "string" ? { seller_ref: search["seller_ref"] } : {}),
+}),head:()=>({meta:[{title:"Área do Profissional — Rede LDR"},{name:"description",content:"Acesse ou crie sua área profissional na Rede LDR para configurar perfil, plano, agenda e recursos da plataforma."},{name:"robots",content:"noindex"}]}),component:ProfessionalLogin});
 const COPY={pt:{title:"Área do Profissional",signupTitle:"Cadastro Profissional",sub:"Crie seu perfil gratuitamente e gerencie sua atuação na Rede LDR.",signupSub:"Crie seu acesso com Google e continue no cadastro profissional já validado da Rede LDR.",google:"Entrar com Google",signupGoogle:"Criar cadastro com Google",opening:"Abrindo…",back:"Conhecer a Rede LDR",error:"Não foi possível entrar."},en:{title:"Professional Area",signupTitle:"Professional Registration",sub:"Create your profile for free and manage your work in the LDR Network.",signupSub:"Create your access with Google and continue through the validated professional onboarding flow.",google:"Continue with Google",signupGoogle:"Register with Google",opening:"Opening…",back:"Explore the LDR Network",error:"Could not sign in."},fr:{title:"Espace Professionnel",signupTitle:"Inscription Professionnelle",sub:"Créez votre profil, choisissez votre plan et gérez votre activité dans le Réseau LDR.",signupSub:"Créez votre accès avec Google puis continuez dans le parcours d'inscription professionnelle déjà validé.",google:"Continuer avec Google",signupGoogle:"S'inscrire avec Google",opening:"Ouverture…",back:"Découvrir le Réseau LDR",error:"Connexion impossible."},es:{title:"Área Profesional",signupTitle:"Registro Profesional",sub:"Crea tu perfil, elige tu plan y gestiona tu actividad en la Red LDR.",signupSub:"Crea tu acceso con Google y continúa en el registro profesional ya validado de la Red LDR.",google:"Continuar con Google",signupGoogle:"Registrarme con Google",opening:"Abriendo…",back:"Conocer la Red LDR",error:"No fue posible entrar."}} as const;
 
 function oauthReturnUrl() {
@@ -23,15 +26,15 @@ async function syncBrowserSession(session:Session){
 function ProfessionalLogin(){
   const {locale}=useI18n();
   const c=COPY[locale];
-  const signupMode=useMemo(()=>typeof window!=="undefined"&&new URLSearchParams(window.location.search).get("mode")==="cadastro",[]);
+  const search=Route.useSearch();
+  const signupMode=search.mode==="cadastro";
   const [busy,setBusy]=useState(false);
   const redirecting=useRef(false);
   const sellerRef=useMemo(()=>{
+    if(search.seller_ref)return search.seller_ref;
     if(typeof window==="undefined")return "";
-    const queryRef=new URLSearchParams(window.location.search).get("seller_ref")||"";
-    if(queryRef)return queryRef;
     try{return sessionStorage.getItem("ldr_seller_referral")||""}catch{return ""}
-  },[]);
+  },[search.seller_ref]);
   useEffect(()=>{if(sellerRef){try{sessionStorage.setItem("ldr_seller_referral",sellerRef)}catch{}}},[sellerRef]);
   const load=useServerFn(professionalDashboard);
 

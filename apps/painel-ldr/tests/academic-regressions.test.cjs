@@ -285,7 +285,7 @@ test('PDF-only and captioned attachments retain their actual media type', async 
 test('Human Room stays inside the official LDR application', () => {
   const source = fs.readFileSync(path.resolve(ROOT, 'routes/human-room.tsx'), 'utf8');
   assert.ok(source.includes('createFileRoute("/human-room")'));
-  assert.ok(source.includes('href:"https://ldrrhestrategia.com/human-room"'));
+  assert.match(source, /href:\s*"https:\/\/ldrecossistema\.online\/human-room"/);
   assert.equal(source.includes('human-room.vercel.app'), false);
 });
 

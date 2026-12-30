@@ -3,16 +3,23 @@ import { useEffect } from "react";
 import { AcademyUniversityHome } from "@/components/academy-university-home";
 import { AcademyEcosystemSection } from "@/components/academy-ecosystem-section";
 import { AcademyInstitutionalIntro } from "@/components/academy-institutional-intro";
-import { EcosystemJourneyLinks } from "@/components/ecosystem-journey-links";
+import { ArrowDownRight, ArrowUpRight, BookOpen, BriefcaseBusiness, Building2 } from "lucide-react";
 import { EcosystemServiceShowcase } from "@/components/ecosystem-service-showcase";
 
-import { useI18n } from "@/lib/i18n";
+import { LanguageSelect, useI18n } from "@/lib/i18n";
 
 const homeCopy = {
   pt: ["Aprenda de graça. Desenvolva sua carreira ou sua empresa.", "Cursos gratuitos para estudantes e profissionais. Recursos humanos e consultoria para empresas.", "Explorar cursos gratuitos", "Solicitar proposta para minha empresa"],
   en: ["Learn for free. Grow your career or your business.", "Free courses for students and professionals. HR and consulting services for businesses.", "Explore free courses", "Request a business proposal"],
   fr: ["Apprenez gratuitement. Développez votre carrière ou votre entreprise.", "Des cours gratuits pour les étudiants et les professionnels. Des services RH et de conseil aux entreprises.", "Découvrir les cours gratuits", "Demander une proposition commerciale"],
   es: ["Aprende gratis. Impulsa tu carrera o tu empresa.", "Cursos gratuitos para estudiantes y profesionales. Servicios de recursos humanos y consultoría para empresas.", "Explorar cursos gratuitos", "Solicitar una propuesta para mi empresa"],
+} as const;
+
+const navigationCopy = {
+  pt: { home: "Início", nav: "Navegação do ecossistema", account: "Minha área", career: "Carreira", business: "Empresas", ecosystem: "Ecossistema", paths: "O que você quer fazer hoje?", study: "Estudar", studyText: "Encontre cursos e formações gratuitas.", work: "Buscar oportunidades", workText: "Veja vagas e desenvolva sua carreira.", hire: "Contratar serviços", hireText: "Conheça nossas soluções de RH e consultoria." },
+  en: { home: "Home", nav: "Ecosystem navigation", account: "My account", career: "Careers", business: "Business", ecosystem: "Ecosystem", paths: "What would you like to do today?", study: "Learn", studyText: "Explore free courses and training.", work: "Find opportunities", workText: "Browse vacancies and develop your career.", hire: "Hire services", hireText: "Explore our HR and consulting services." },
+  fr: { home: "Accueil", nav: "Navigation de l’écosystème", account: "Mon espace", career: "Carrière", business: "Entreprises", ecosystem: "Écosystème", paths: "Que souhaitez-vous faire aujourd’hui ?", study: "Apprendre", studyText: "Trouvez des cours et des formations gratuits.", work: "Trouver des opportunités", workText: "Consultez les offres et développez votre carrière.", hire: "Faire appel à nos services", hireText: "Découvrez nos services RH et de conseil." },
+  es: { home: "Inicio", nav: "Navegación del ecosistema", account: "Mi cuenta", career: "Carrera", business: "Empresas", ecosystem: "Ecosistema", paths: "¿Qué quieres hacer hoy?", study: "Estudiar", studyText: "Encuentra cursos y formaciones gratuitas.", work: "Buscar oportunidades", workText: "Consulta vacantes e impulsa tu carrera.", hire: "Contratar servicios", hireText: "Conoce nuestras soluciones de RR. HH. y consultoría." },
 } as const;
 
 const businessCopy = {
@@ -143,47 +150,68 @@ function PublicHome() {
   const { locale } = useI18n();
   const [title, description, courses, proposal] = homeCopy[locale];
   const business = businessCopy[locale];
+  const nav = navigationCopy[locale];
+  const BusinessTitle = area === "business" ? "h1" : "h2";
   useEffect(() => {
     if (typeof window !== "undefined" && /^portal\.ldrrhestrategia\.com$/i.test(window.location.hostname)) {
       window.location.replace("/cliente/login");
     }
   }, []);
 
-  return <>
-    {!area && (
-      <section aria-labelledby="international-ecosystem-sign" className="bg-[#071426] px-4 py-8 sm:px-6 sm:py-12">
-        <div className="mx-auto max-w-6xl rounded-xl border border-[#d6ad63] bg-[#071426] p-1.5 text-center shadow-2xl sm:p-2.5">
-          <div className="rounded-lg border border-[#d6ad63]/55 bg-[linear-gradient(145deg,#1c3657,#071426_70%)] px-3 py-9 sm:px-8 sm:py-14">
-            <p className="mb-4 text-xs font-bold tracking-[.28em] text-[#f5e6cc]">LDR</p>
-            <h1 id="international-ecosystem-sign" className="font-serif text-3xl font-bold leading-tight text-[#efd293]! sm:text-5xl">
-              {title}
-            </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-[#f5e6cc]">{description}</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <a href="#cursos" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#efd293] px-6 py-3 text-sm font-black text-[#071426] hover:bg-[#fff0cc]">{courses}</a>
-              <Link to="/empresas/proposta" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#efd293] px-6 py-3 text-sm font-bold text-[#efd293] hover:bg-white/10">{proposal}</Link>
+  return <div className="ldr-home">
+    <header className="ldr-home-header">
+      <div className="ldr-home-wrap ldr-home-nav">
+        <Link to="/" className="ldr-home-brand" aria-label={nav.home}>LDR<span>.</span></Link>
+        <nav aria-label={nav.nav}>
+          <a href="#cursos">Academy</a>
+          <Link to="/carreira">{nav.career}</Link>
+          <Link to="/empresas">{nav.business}</Link>
+          <Link to="/ecossistema">{nav.ecosystem}</Link>
+        </nav>
+        <div className="ldr-home-controls">
+          <LanguageSelect />
+          <Link to="/cliente/login" className="ldr-account-link">{nav.account}<ArrowUpRight aria-hidden="true" size={15} /></Link>
+        </div>
+      </div>
+    </header>
+    <main>
+    {!area && <>
+      <section className="ldr-home-hero" aria-labelledby="international-ecosystem-sign">
+        <div className="ldr-home-wrap ldr-hero-grid">
+          <div className="ldr-hero-copy">
+            <h1 id="international-ecosystem-sign">{title}</h1>
+            <p>{description}</p>
+            <div className="ldr-hero-actions">
+              <a href="#cursos" className="ldr-home-button ldr-home-button-primary">{courses}<ArrowDownRight aria-hidden="true" size={19} /></a>
+              <Link to="/empresas/proposta" className="ldr-home-button">{proposal}<ArrowUpRight aria-hidden="true" size={19} /></Link>
             </div>
+          </div>
+          <div className="ldr-hero-visual" aria-hidden="true">
+            <img src="/ldr/academy-redesign-hero.webp" alt="" width="1000" height="750" fetchPriority="high" />
           </div>
         </div>
       </section>
-    )}
-    {!area && <EcosystemJourneyLinks />}
-    <section className="bg-[#071426] px-5 py-8 text-white">
-      <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-[1fr_auto_auto_auto] md:items-center">
-        <div>
-          <p className="text-xs font-black uppercase tracking-[.2em] text-[#f4c76b]">{business.ecosystem}</p>
-          <h2 className="mt-2 font-serif text-2xl font-bold text-white!">{business.mapTitle}</h2>
-          <p className="mt-1 text-sm text-white/70">{business.mapIntro}</p>
+      <section className="ldr-home-wrap ldr-home-paths" aria-labelledby="ldr-home-paths-title">
+        <h2 id="ldr-home-paths-title">{nav.paths}</h2>
+        <div className="ldr-home-path-grid">
+          {([
+            ["#cursos", nav.study, nav.studyText, BookOpen],
+            ["/carreira", nav.work, nav.workText, BriefcaseBusiness],
+            ["/empresas", nav.hire, nav.hireText, Building2],
+          ] as const).map(([href, label, detail, Icon]) => (
+            <a key={href} href={href} className="ldr-home-path">
+              <Icon size={22} aria-hidden="true" />
+              <div><h3>{label}</h3><p>{detail}</p></div>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+          ))}
         </div>
-        <Link to="/ecossistema" className="inline-flex w-auto items-center justify-center rounded-full bg-[#f4c76b] px-4 py-2 text-center text-[11px] font-black uppercase tracking-[.10em] text-[#1f1303]">{business.map}</Link>
-        <Link to="/feira360" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#f4c76b]/70 px-4 py-2 text-sm font-bold text-[#f4c76b]">{business.find}</Link>
-        <Link to="/ldr-pass" className="inline-flex w-auto items-center justify-center rounded-full border border-white/20 px-4 py-2 text-center text-[11px] font-black uppercase tracking-[.10em] text-white hover:bg-white/10">LDR PASS</Link>
-      </div>
-    </section>
-    {area !== "academy" && <section aria-labelledby="ldr-business-title" className="bg-[#0b1f3a] px-5 py-12 text-white">
+      </section>
+    </>}
+    {area !== "academy" && <section aria-labelledby="ldr-business-title" className="ldr-home-business px-5 py-12 text-white">
       <div className="mx-auto max-w-6xl">
         <p className="text-xs font-bold uppercase tracking-[.2em] text-[#f4c76b]">{business.business}</p>
-        <h1 id="ldr-business-title" className="mt-3 max-w-3xl font-serif text-3xl font-bold leading-tight text-white! md:text-5xl">{business.businessTitle}</h1>
+        <BusinessTitle id="ldr-business-title" className="mt-3 max-w-3xl font-serif text-3xl font-bold leading-tight text-white! md:text-5xl">{business.businessTitle}</BusinessTitle>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-white/80 md:text-base">{business.businessIntro}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/empresas/proposta" className="rounded-full bg-[#f4c76b] px-6 py-3 text-sm font-bold text-[#1f1303]">{business.request}</Link>
@@ -203,24 +231,17 @@ function PublicHome() {
         <p className="mt-5 text-xs text-white/70">{business.terms}</p>
       </div>
     </section>}
-    <AcademyInstitutionalIntro />
-    <EcosystemServiceShowcase compact />
-    <AcademyEcosystemSection />
+    {area === "academy" && <AcademyInstitutionalIntro />}
+    {area !== "academy" && <EcosystemServiceShowcase compact />}
+    {area === "academy" && <AcademyEcosystemSection />}
     <div className="academy-integrated-legacy">
       <AcademyUniversityHome />
     </div>
-    <style>{`
-      /* The institutional experience is now the single public introduction.
-         Keep the mature catalogue functionality, but remove duplicated legacy promo surfaces. */
-      .academy-integrated-legacy > main > section:first-child {
-        display: none;
-      }
-      .academy-integrated-legacy > main > section:nth-of-type(3) {
-        display: none;
-      }
-      .academy-integrated-legacy > main > section:nth-of-type(2) {
-        border-top: 1px solid rgb(214 173 99 / 0.2);
-      }
-    `}</style>
-  </>;
+    </main>
+    <footer className="ldr-home-wrap ldr-home-footer">
+      <Link to="/ecossistema">{business.map}</Link>
+      <Link to="/feira360">{business.find}</Link>
+      <Link to="/ldr-pass">LDR PASS</Link>
+    </footer>
+  </div>;
 }

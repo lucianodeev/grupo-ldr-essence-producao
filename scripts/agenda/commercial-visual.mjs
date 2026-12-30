@@ -24,6 +24,16 @@ try {
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(origin,{waitUntil:'networkidle'});
     await page.getByRole('heading',{name:'Consultoria, tecnologia e pessoas para desenvolver o seu negócio.',exact:true}).waitFor();
+    const freeCourses = page.getByRole('link', {name:'Explorar cursos gratuitos',exact:true});
+    await freeCourses.click();
+    assert.equal(new URL(page.url()).hash,'#cursos');
+    const catalogue = page.locator('#cursos');
+    const search = catalogue.getByRole('searchbox',{name:'Buscar curso ou formação…',exact:true});
+    await search.fill('zzsyntheticnomatchzz');
+    await catalogue.getByRole('status').getByText('Nenhum resultado.',{exact:false}).waitFor();
+    await search.fill('');
+    assert.equal(await catalogue.locator('[data-academy-key]').count(),91);
+    await page.goto(origin,{waitUntil:'networkidle'});
     assert.equal(new URL(page.url()).pathname,'/');
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
     assert.equal(overflow,false,`homepage horizontal overflow ${width}px`);
@@ -78,6 +88,80 @@ try {
     await page.goto(`${origin}/cliente/propostas`,{waitUntil:'networkidle'});
     assert.equal(new URL(page.url()).pathname,'/cliente/login');
     assert.equal(new URL(page.url()).searchParams.get('next'),'/cliente/propostas');
+    await page.goto(`${origin}/profissionais`);
+    await page.getByText('Não foi possível carregar o diretório.', {exact:false}).waitFor();
+    await page.goto(`${origin}/carreira/profissional`);
+    await page.getByRole('link',{name:'Entre na sua conta para acessar seu perfil profissional.'}).click();
+    await page.waitForURL(/cliente\/login/);
+    assert.equal(new URL(page.url()).searchParams.get('next'),'/carreira/profissional');
+    const course = '/cliente/cursos/assinatura/auxiliar-de-escritorio';
+    await page.goto(origin+course);
+    await page.waitForURL(/cliente\/login/);
+    assert.equal(new URL(page.url()).searchParams.get('next'),course);
+    const serviceLabels = {
+      pt: 'Recrutamento e seleção',
+      en: 'Recruitment and selection',
+      fr: 'Recrutement et sélection',
+      es: 'Reclutamiento y selección',
+    };
+    for (const [locale, label] of Object.entries(serviceLabels)) {
+      await page.goto(`${origin}/empresas/servicos`);
+      await page.locator('header select').selectOption(locale);
+      const service = page.getByRole('heading', {name:label,exact:true}).locator('..');
+      await service.getByRole('link').click();
+      await page.waitForURL(/empresas\/proposta/);
+      assert.equal(await page.locator('select[name="solution"]').inputValue(),'Recrutamento e seleção');
+    }
+    const localizedChecklists = {
+      en: ['Download the free checklist (.txt)', 'First 30 days'],
+      fr: ['Télécharger la liste gratuite (.txt)', 'Les 30 premiers jours'],
+      es: ['Descargar la lista gratuita (.txt)', 'Primeros 30 días'],
+    };
+    for (const [locale, [label, period]] of Object.entries(localizedChecklists)) {
+      await page.goto(`${origin}/empresas/integracao-colaboradores`);
+      await page.locator('header select').selectOption(locale);
+      const downloaded = page.waitForEvent('download');
+      await page.getByRole('link',{name:label,exact:true}).click();
+      const checklist = await downloaded;
+      const contents = await fs.readFile(await checklist.path(),'utf8');
+      assert.equal(checklist.suggestedFilename(),`LDR-onboarding-checklist-${locale}.txt`);
+      assert.equal((contents.match(/^\d+\. \[ \]/gm)||[]).length,12);
+      assert.ok(contents.includes(period));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`localized onboarding overflow ${width}px ${locale}`);
+    }
+    const humanRoomHeadings = {
+      pt: 'Conversas em torno de uma pergunta',
+      en: 'Conversations around a question',
+      fr: 'Des conversations autour d’une question',
+      es: 'Conversaciones en torno a una pregunta',
+    };
+    for (const [locale, title] of Object.entries(humanRoomHeadings)) {
+      await page.goto(`${origin}/human-room`);
+      await page.locator('header select').selectOption(locale);
+      await page.getByRole('heading',{name:title,exact:true}).waitFor();
+      assert.equal(await page.locator('header a[href="/human-room/perfil"]').count(),1);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`Human Room overflow ${width}px ${locale}`);
+    }
+    await page.goto(`${origin}/profissional/login?mode=cadastro&lang=pt`,{waitUntil:'networkidle'});
+    await page.getByRole('heading',{name:'Cadastro Profissional',exact:true}).waitFor();
+    await page.goto(`${origin}/painel-profissional/agenda`);
+    await page.waitForURL(/profissional\/login/);
+    await page.goto(`${origin}/carreira/minhas-candidaturas?lang=pt`);
+    await page.getByRole('link',{name:'Entrar para ver minhas candidaturas',exact:true}).click();
+    await page.waitForURL(/cliente\/login/);
+    assert.equal(new URL(page.url()).searchParams.get('next'),'/carreira/minhas-candidaturas');
+    await page.goto(`${origin}/profissional/revisao-inexistente?lang=en`);
+    await page.getByRole('heading',{name:'Profile unavailable',exact:true}).waitFor();
+    await page.goto(`${origin}/human-room/seguranca?lang=fr`);
+    await page.getByRole('heading',{name:'Sécurité et règles d’utilisation',exact:true}).waitFor();
+    await page.goto(`${origin}/human-room/salas/editorial-educacao-futuro?lang=fr`);
+    await page.getByText('Aperçu éditorial',{exact:true}).waitFor();
+    await page.goto(`${origin}/human-room/login?lang=fr`);
+    await page.getByRole('status').getByText('Les salons n’ont pas pu être chargés.',{exact:false}).waitFor();
+    await page.goto(`${origin}/imprensa/sala-de-imprensa?lang=en`);
+    await page.getByRole('navigation',{name:'LDR Imprensa',exact:true}).getByRole('link',{name:'Press room',exact:true}).waitFor();
+    await page.goto(`${origin}/revisao-rota-inexistente?lang=es`);
+    await page.getByRole('heading',{name:'Página no encontrada',exact:true}).waitFor();
     assert.deepEqual(errors,[],`uncaught browser errors ${width}px`);
     console.log(`PASS ${width}px: homepage, selected free proposal, Academy and private login redirect; no browser errors`);
     await page.close();

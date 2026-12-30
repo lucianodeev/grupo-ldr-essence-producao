@@ -206,6 +206,12 @@ const NAVY = "#0b1428";
 const GOLD = "#c9a63a";
 const CREAM = "#fbf8f1";
 const MUTED = "#667085";
+const DIRECTORY_UNAVAILABLE = {
+  pt: "Não foi possível carregar o diretório. Tente novamente em alguns instantes.",
+  en: "The directory couldn’t load. Please try again in a moment.",
+  fr: "L’annuaire n’a pas pu être chargé. Veuillez réessayer dans quelques instants.",
+  es: "No se pudo cargar el directorio. Inténtalo de nuevo en unos instantes.",
+};
 
 function Directory() {
   const { locale } = useI18n();
@@ -658,7 +664,7 @@ function Directory() {
             >
               <Search className="mx-auto h-5 w-5" />
               <p className="mt-4 text-sm" style={{ color: MUTED }}>
-                {c.empty}
+                {data?.directoryUnavailable ? DIRECTORY_UNAVAILABLE[locale] : c.empty}
               </p>
               {hasFilters ? (
                 <button

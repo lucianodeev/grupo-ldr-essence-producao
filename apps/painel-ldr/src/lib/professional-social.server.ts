@@ -7,6 +7,7 @@ function fail(message: string): never {
 }
 
 export async function getEnhancedPublicProfessional(slug: string) {
+  if (!process.env["SUPABASE_URL"] || !process.env["SUPABASE_SERVICE_ROLE_KEY"]) return null;
   const { data: profile } = await db
     .from("professional_profiles")
     .select(

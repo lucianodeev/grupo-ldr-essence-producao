@@ -49,7 +49,7 @@ export const Route = createFileRoute("/_authenticated")({
       location.pathname.startsWith("/painel-profissional/");
     const loginPath = professionalArea ? "/profissional/login" : "/login";
 
-    if (typeof window !== "undefined" && loginPath === "/login") {
+    if (typeof window !== "undefined") {
       window.location.replace(loginPath);
       await new Promise<never>(() => {});
     }

@@ -6,6 +6,7 @@ import { AcademyAccessibilityControls } from "@/components/academy-accessibility
 import { academicLoginHref, academicReturnPath } from "@/lib/academic-login-return";
 import { FreeContentAds } from "@/components/free-content-ads";
 import { LegacyTrainingProjectPanel } from "@/components/legacy-training-project-panel";
+import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { getClientAuthState } from "@/integrations/supabase/session.functions";
 
@@ -60,8 +61,17 @@ function isProductRoute(pathname:string){
   return false;
 }
 
+const accountNavigation = {
+  pt: { loading: "Validando acesso…", failed: "Não foi possível validar sua sessão.", retry: "Entrar novamente" },
+  en: { loading: "Checking access…", failed: "We could not verify your session.", retry: "Sign in again" },
+  fr: { loading: "Vérification de l’accès…", failed: "Impossible de vérifier votre session.", retry: "Se reconnecter" },
+  es: { loading: "Verificando el acceso…", failed: "No se pudo verificar tu sesión.", retry: "Volver a iniciar sesión" },
+} as const;
+
 function ClientAreaLayout() {
   const location=useLocation();
+  const { locale } = useI18n();
+  const t = accountNavigation[locale];
   const pathname=location.pathname.replace(/\/+$/,"")||"/";
   const projectSlug=PROJECT_ROUTE_MAP[pathname as keyof typeof PROJECT_ROUTE_MAP];
   const showProductAccessibility=isProductRoute(pathname);
@@ -97,11 +107,11 @@ function ClientAreaLayout() {
   },[]);
 
   if(failed){
-    return <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6"><section className="s8-card"><p className="font-semibold">Não foi possível validar sua sessão.</p><button type="button" onClick={()=>window.location.replace(academicLoginHref(window.location.pathname+window.location.search+window.location.hash))} className="mt-4 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground">Entrar novamente</button></section></main>;
+    return <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6"><section className="s8-card"><p className="font-semibold">{t.failed}</p><button type="button" onClick={()=>window.location.replace(academicLoginHref(window.location.pathname+window.location.search+window.location.hash))} className="mt-4 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground">{t.retry}</button></section></main>;
   }
 
   if(!ready){
-    return <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6"><section className="s8-card">Validando acesso…</section></main>;
+    return <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6"><section role="status" className="s8-card">{t.loading}</section></main>;
   }
 
   return (
